@@ -19,3 +19,6 @@ go.work.sum
 
 # whyso 로컬 맵 캐시
 .whyso/
+
+# tsma 내보내기 결과 (런타임 산출물)
+tsma-results.jsonl

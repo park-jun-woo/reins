@@ -31,10 +31,12 @@ irreversible.
 | `pkg/textmatch` | Body-containment verification — `Normalize`(NFC)·`Contains`·`MissingTokens`. Hallucination block | x/text |
 | `pkg/temporal` | Time normalization — structured `Spec` → Gregorian ISO | (pure) |
 | `pkg/llm` | LLM call adapters — `Backend`(ollama/xai/gemini HTTP + `claude`/`grok`/`codex`/`geminicli` subprocess)·`CallFunc`·`FromFlag`·shared `runSubprocess`/no-tools preamble·auto `num_ctx`. Generation (L0) only; never judges/locks | net/http, os/exec |
-| `pkg/cli` | Cobra scaffold — `NewQuestCmd` → scan/next/submit/status/export/rules (+ opt-in `loop`) | cobra, llm |
+| `pkg/tangeul` | TANGEUL(.md) runtime loader — parse→validate→symbol registry→per-case toulmin graph. Drives `turn.md` and `gate.md` | gate, ground, quest, **toulmin** |
+| `pkg/cli` | Cobra scaffold — `NewQuestCmd` → scan/next/submit/status/export/rules (+ opt-in `loop`); drives the `turn.md` cascade | cobra, llm, tangeul, **toulmin** |
 
-> **toulmin isolation**: only `pkg/graph`/`pkg/ground` are heavy. `pkg/gate`·`pkg/cli` do not import
-> toulmin, so a consumer that doesn't use the graph never links toulmin.
+> **toulmin isolation**: `pkg/gate` still does not import toulmin (a graph-free consumer's judgment
+> stays toulmin-free). `pkg/cli` links tangeul (hence toulmin) unconditionally since Phase004 — the
+> intended end of the isolation, since the turn document is interpreted at runtime.
 
 ---
 
@@ -80,7 +82,9 @@ type Item struct { Key string; State State; Tries int; Payload json.RawMessage; 
 type State string  // TODO PASS REVIEW DONE SKIPPED BLOCKED  (terminal = PASS/REVIEW/DONE/SKIPPED/BLOCKED)
 type Verdict struct { Outcome Outcome; Facts []Fact; Feedback string; RootCause string } // Outcome: PASS REVIEW FAIL SKIPPED BLOCKED; RootCause = the rule that caused FAIL/REVIEW (agent coaching)
 type Fact struct { Rule, Where, Expected, Actual string }
-const MaxTries = 3  // FAIL accrued to MaxTries → lock to DONE
+type Attempt struct { Try int; Kind string; Outcome string; Reason string; RootCause string; Facts []Fact; Feedback string } // one gate evaluation logged per Log entry — audit trail AND turn-assembly material; RootCause/Facts/Feedback are additive (an old session JSON decodes them to zero values)
+const KindGenerateError = "generate-error" // Attempt.Kind of a backend failure — recorded to the Log but consumes NO try (Kind "" = a judged turn)
+const MaxTries = 3  // judged FAILs accrued to MaxTries → lock to DONE (Tries counts gate FAIL verdicts only)
 
 // gate
 type Context struct { Item *quest.Item; Submission any; Source string; Grounds map[string]string }
@@ -105,7 +109,9 @@ rules   the gate's rule catalog (auto rulebook — audit the cheese it blocks)
 ```
 
 `submit` takes `--key <k>` + `--in <file>|-` (raw bytes → `Prepare` decodes). Every submit auto-emits
-terminal items to `--out` (default `<name>-results.jsonl`). Tune via `Options{Out, Version}`.
+terminal items to `--out` (default `<name>-results.jsonl`). Tune via `Options{Out, Version,
+ExtraCommands, Loop, Gate}`.
+All four commands are entry points into one turn document (`turn.md`; see *Turn model* below).
 
 ---
 
@@ -122,21 +128,44 @@ type LoopOptions struct {
     System       string            // global generation system prompt
     RuleSystem   map[string]string // toulmin rule ID → extra system coaching when that rule was the FAIL root cause
     LLM          llm.Backend       // injected backend (tests); when set, --model is ignored
+    Escalate     llm.Backend       // stronger fallback; used once a FAIL RootCause hits EscalateOn (Log-derived latch)
+    EscalateOn   []string          // FAIL RootCause IDs that promote an item to Escalate ("" ⇒ never)
+    MaxGenFails  int               // circuit-breaker: consecutive generation-failure / judgment-miss ticks before abort (0 ⇒ 3)
 }
 ```
 
-The loop (`loop [--model backend:model] [--max-items N]`):
+The loop (`loop [--model backend:model] [--max-items N]`) is one **entry point** of the turn graph
+(see *Turn model* below): every tick runs one turn (compose→generate→judge→record) driven by
+`turn.md`, until all items are terminal.
 
 ```
-for it := s.NextTODO(); it != nil; it = s.NextTODO() {
-    system := opts.System + RuleSystem[verdict.RootCause]   // global + last-FAIL rule coaching
-    raw    := backend.Complete(system, def.Render(s,it)+feedback)  // LLM generates (L0)
-    verdict := evaluateAndApply(...)                        // SAME path as submit: gate→Apply→export
-    if verdict.Outcome != quest.OutFail { break }           // PASS/REVIEW/SKIP/BLOCK → lock, next item
-    feedback = renderVerdictText(...)                       // identical to what submit prints
+for !questComplete() {                                     // `퀘스트 완료` (all items terminal)
+    it := s.NextTODO()
+    // one auto tick == one turn, driven by turn.md:
+    //   조립.composeFromLog   → (system, prompt) assembled from the Log alone
+    //   생성.complete         → backend.Complete(system, prompt)   (LLM generates, L0)
+    //   게이트.제출 통과       → judge (Evaluate; PASS only via 래칫.lockPass)
+    //   래칫.recordAttempt    → Apply + Save + export (the one irreversible step)
 }
 ```
 
+There is no in-memory feedback: turn N's compose input is the persistent `Item.Log` of turn N-1
+alone (`composeFromLog`). `next`/`submit`/`loop` are three entry points into the *same* turn document,
+so swapping drivers mid-quest yields a byte-identical prompt for the same Log state (proven by the
+driver-swap golden E2E, `pkg/cli/turn_driver_swap_test.go`).
+
+- **Generation errors consume no try** — a backend failure is recorded to the Log as a
+  `KindGenerateError` Attempt (audit trail preserved) but leaves `Tries` unchanged; the item stays
+  TODO. `Tries` counts gate FAIL verdicts only. Termination for a persistent outage is the **loop
+  circuit breaker**, not `MaxTries`: `LoopOptions.MaxGenFails` (0 ⇒ 3) consecutive generation
+  failures / judgment misses on one item abort `loop` with an error, leaving the item TODO (an
+  operational outage, not the item's fault). Compose anchors on the last *judged* Attempt
+  (`lastJudged` skips trailing generation errors), so a prior FAIL's feedback — not the infra error —
+  is what the retry sees.
+- **Escalation is Log-derived** — no persistent latch, no loop-local variable: every turn recomputes
+  "does any prior FAIL RootCause fall in `EscalateOn`?" from the Log and picks `Escalate` vs the
+  primary backend accordingly. Restart tolerance is free: same binary + same Log ⇒ same backend
+  choice. Empty `EscalateOn` ⇒ never escalate, even when `Escalate` is set.
 - **Authority asymmetry holds** — the LLM is only the generator (L0). **Only the gate locks PASS.** The
   loop calls `quest.Apply`; on the `MaxTries`-th FAIL it locks DONE → `NextTODO` drops it → the loop
   terminates (monotone convergence). The framework exposes no API to grant the LLM PASS authority.
@@ -194,6 +223,60 @@ for it := s.NextTODO(); it != nil; it = s.NextTODO() {
   the subcommand), or a reins-issued UUID via `--session-id` then `--resume latest` (geminicli). Any other
   value falls back to stateless (no forged session). Note: session mode
   double-exposes the prior attempt (model history *and* re-fed FAIL text), so stateless is recommended.
+
+---
+
+## Turn model (`turn.md`) & gate.md opt-in
+
+reins drives every quest through one framework document, `pkg/cli/turn.md` (a TANGEUL doc, embedded
+via `go:embed`, interpreted at runtime by `pkg/tangeul`). It defines the turn as a four-stage cascade
+and the two facts that make drivers interchangeable:
+
+> **Turn N = the Nth recorded Attempt. Turn N's compose input is turn N-1's persistent Log alone.**
+
+| Stage | turn.md symbol | Go binding (registry) |
+|---|---|---|
+| compose  | `조립.composeFromLog`   | Log → `(system, prompt)` (pure) |
+| generate | `생성.complete`         | `llm.Backend.Complete` (L0; escalation picks the backend from the Log) |
+| judge    | `게이트.제출 통과`        | `Evaluate` (pure; PASS lock authority is `래칫.lockPass` alone) |
+| record   | `래칫.recordAttempt`     | `Apply` + Save + export (the one irreversible step) |
+
+`next`/`submit`/`loop` are three entry points into this document; `자동 구동` (`구동.isAuto`, set only
+by the internal tick driver) is the single rule that separates manual from automatic. Auditing "how
+does loop differ from next?" is reading that one rule, not two code paths. The authority asymmetry is
+auditable in the document itself: exactly one edge triggers `래칫.lockPass` (sourced from the machine
+judgment `게이트 통과`), and the `생성` alias binds no lock action — no document edit can lock through
+a symbol the registry does not expose.
+
+**Gate document opt-in (`Options{Gate}`).** By default a quest judges with its `Definition`
+(`Evaluator` graph or `Rules()` aggregation), adapted into the `게이트.제출 통과` slot with no consumer
+change. A quest may instead move its *judgment* into a per-quest TANGEUL **`gate.md`** document
+(`Seed`/`Prepare` stay Go — decision 6) by supplying `Options{Gate: &GateOptions{…}}`:
+
+```go
+type GateOptions struct {
+    Src      []byte                 // gate.md source (go:embed it; single binary)
+    Path     string                 // display path for load errors; read via os.ReadFile when Src == nil
+    Case     string                 // entry case; "" ⇒ "제출 통과"
+    Registry *tangeul.Registry      // gate predicate bindings (RulePred registrations)
+    Provider tangeul.GroundProvider // ground name → value (nil ⇒ no ground)
+    Resolver ground.Resolver        // snapshot network seam (nil ⇒ real network)
+}
+```
+
+The document + registry are whole-checked once at command start (a symbol/document mismatch is an
+immediate command error). Bind existing `gate.Rule`s as document predicates with
+`tangeul.RulePred(r gate.Rule, needs ...string)` — `Pred.ID` inherits `RuleMeta.ID` (continuity of
+the `RootCause`/`RuleSystem` keys) and ground dependencies are declared in the `needs` args, not on
+the document surface. Reference consumer: **comail** — `comail/main.go` (go:embeds `gate.md` into
+`Options.Gate`), `comail/gate_registry.go` (8 predicates bound under the `검사` alias),
+`comail/internal/comailquest/provider.go` (the `tangeul.GroundProvider`).
+
+**Breaking changes (v0.3.0).** `Render`'s contract narrows to "authoring prompt + verification
+context only" — the standard failure tail is owned by `composeFromLog`, so a `Definition` must not
+reconstruct its own tail from the previous Log entry (doing so double-exposes it on the next/loop
+prompt; see the `gate.Definition.Render` doc comment). `quest.MetaLoop` is removed — the old loop
+seam flag is gone because compose is Log-only and there is nothing left to seam.
 
 ---
 
@@ -311,3 +394,4 @@ unify the output `value` in English.
 | Short-circuit an untrusted submission | `Prepare`'s `short` verdict (`OutSkip`/`OutBlock`) |
 | A streaming source instead of a one-shot seed | the consumer adds a `run` command (not yet shipped by reins) |
 | Unattended drive (LLM generates, gate judges) | `Options{Loop}` + `pkg/llm` — the opt-in `loop` command; rule-specific coaching via `RuleSystem`/`Verdict.RootCause` |
+| Judgment as an auditable TANGEUL document | `Options{Gate: &GateOptions{…}}` + `tangeul.RulePred` (reference: `comail/gate.md`) |

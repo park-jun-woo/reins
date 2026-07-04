@@ -1,10 +1,10 @@
 ---
 name: reins-quest
-description: Build a quest CLI in Go with the reins framework — it moves the authority to declare "done" from the AI to a deterministic machine gate ("generation is probabilistic; verification is deterministic"). Use this skill when asked to build a quest CLI, a reins consumer, a generate→verify→retry loop, a deterministic completion gate, or an unattended LLM generation loop whose output a machine judges. Plug in one domain contract (gate.Definition) and reins supplies the ratchet, command skeleton, aggregation, feedback, and export. Triggers on keywords like reins, quest CLI, gate.Definition, gate.Rule, deterministic gate, quest-CLI, or unattended loop.
+description: Build a quest CLI in Go with the reins framework — it moves the authority to declare "done" from the AI to a deterministic machine gate ("generation is probabilistic; verification is deterministic"). Use this skill when asked to build a quest CLI, a reins consumer, a generate→verify→retry loop, a deterministic completion gate, or an unattended LLM generation loop whose output a machine judges. Plug in one domain contract (gate.Definition) and reins supplies the ratchet, command skeleton, aggregation, feedback, and export; optionally move judgment into a runtime-interpreted TANGEUL gate document (gate.md) via GateOptions. Triggers on keywords like reins, quest CLI, gate.Definition, gate.Rule, deterministic gate, quest-CLI, unattended loop, TANGEUL, gate.md, or turn model.
 license: MIT
 metadata:
   author: park-jun-woo
-  version: "0.2.2"
+  version: "0.3.0"
 ---
 
 # reins-quest — Build a Quest CLI Whose "Done" Is Judged by a Machine
@@ -31,7 +31,7 @@ reins is a library you import from your own Go module:
 go get github.com/park-jun-woo/reins@latest
 ```
 
-**Prerequisites:** Go 1.25+. reins pulls `github.com/park-jun-woo/toulmin` (only when you use the graph backend).
+**Prerequisites:** Go 1.25+. reins pulls `github.com/park-jun-woo/toulmin`. Since v0.3.0, `pkg/cli` links it unconditionally (the turn document is interpreted at runtime); `pkg/gate`/`pkg/quest` stay toulmin-free.
 
 ## The Mental Model (read first)
 
@@ -39,6 +39,7 @@ go get github.com/park-jun-woo/reins@latest
 - **Gate** — a set of violation-detecting rules. A rule *fires* (true) when it finds a problem and carries a `Fact`. Severity is a **level** (Fail/Review), never a weight. One decisive Fail ⇒ FAIL.
 - **Authority asymmetry** — only the machine locks PASS. **L1 machine** (deterministic, sole PASS authority) / **L2 AI** (skeptic, REVIEW only) / **L3 human** (the remainder).
 - **Fact feedback** — a FAIL is not an opinion but a located, quantified value (`Fact{Where,Expected,Actual}`). It turns a sycophantic model toward *convergence*.
+- **Turn** — turn N is the Nth Attempt recorded on the ratchet; turn N's prompt is assembled from turn N-1's persistent Log **alone** (no in-memory feedback). `next`/`submit`/`loop` are entry points into one framework turn document (`pkg/cli/turn.md`, a TANGEUL doc interpreted at runtime); manual vs automatic is one rule (`자동 구동`), not two code paths. Swap drivers mid-quest: same Log ⇒ byte-identical prompt.
 
 ## Quickstart: the simplest quest (4 methods + one line of `main`)
 
@@ -62,7 +63,9 @@ func (myDef) Seed(args []string) ([]*quest.Item, error) {
 func (myDef) Render(s *quest.Session, it *quest.Item) (string, error) {
 	var p map[string]string
 	it.DecodePayload(&p)
-	// the authoring prompt `next` shows; READ-ONLY on s.Meta (next never Saves)
+	// Authoring prompt + verification context ONLY; READ-ONLY on s.Meta (next never Saves).
+	// Do NOT append previous-failure feedback yourself — reins owns the standard failure
+	// tail (turn assembly appends it from the Log); a hand-built tail double-exposes it.
 	return "From this source, output ONLY a JSON {\"summary\": \"...\"}:\n" + p["source"], nil
 }
 
@@ -109,14 +112,16 @@ var summaryGrounded = gate.Rule{
 | Command | Purpose |
 |---|---|
 | `scan <input>` | Seed N quests from input |
-| `next` | Show one TODO + its authoring prompt / verification context |
+| `next` | Show one TODO + its authoring prompt / verification context (after a FAIL, reins appends the standard failure tail — identical to what `loop` would feed the LLM) |
 | `submit --key <k> --in <file>\|-` | Decode (`Prepare`) → gate eval → verdict; lock PASS, or on FAIL emit Fact feedback |
 | `status` | Progress tally (PASS/REVIEW/DONE/TODO/SKIPPED/BLOCKED) |
 | `export` | Emit terminal results as JSONL (originals preserved, emit-once) |
 | `rules` | Print the gate's rule catalog (the auto rulebook — audit what it blocks) |
 | `loop` | Opt-in unattended drive (LLM generates → gate judges → retry). Attached only if `Options.Loop != nil` |
 
-Every `submit` auto-emits terminal items to `--out` (default `<name>-results.jsonl`). Tune with `Options{Out, Version, ExtraCommands, Loop}`.
+Every `submit` auto-emits terminal items to `--out` (default `<name>-results.jsonl`). Tune with `Options{Out, Version, ExtraCommands, Loop, Gate}`.
+
+All these commands are entry points into one turn document (`pkg/cli/turn.md`): `next` composes and stops (automatic drive is off), `submit` judges and records, `loop` runs full turns. Swapping between manual (`next`/`submit`) and automatic (`loop`) mid-quest never changes the prompt for the same Log state.
 
 ## Core types
 
@@ -126,9 +131,10 @@ Every `submit` auto-emits terminal items to `--out` (default `<name>-results.jso
 | `quest.State` | `TODO PASS REVIEW DONE SKIPPED BLOCKED` (terminal = all but TODO) |
 | `quest.Verdict` | `{ Outcome; Facts []Fact; Feedback; RootCause }` — `RootCause` names the rule that caused FAIL/REVIEW (agent coaching) |
 | `quest.Fact` | `{ Rule, Where, Expected, Actual string }` |
+| `quest.Attempt` | `{ Try; Kind; Outcome; Reason; RootCause; Facts; Feedback }` — one Log entry per gate evaluation (audit trail + prompt-assembly material). `Kind == quest.KindGenerateError` marks a backend failure that consumed **no** try; `Kind == ""` is a judged turn. The last four fields are additive — old session JSON loads unchanged |
 | `gate.Context` | `{ Item; Submission any; Source string; Grounds map[string]string }` |
 | `gate.Level` | `LevelFail \| LevelReview` |
-| const | `quest.MaxTries = 3` — FAIL accrued to MaxTries ⇒ lock to DONE (monotone convergence) |
+| const | `quest.MaxTries = 3` — gate-FAIL verdicts accrued to MaxTries ⇒ lock to DONE (monotone convergence). Tries counts judged FAILs only — generation errors don't count |
 
 `quest.Apply(it, v, now)` applies a verdict to the ratchet (PASS/REVIEW/SKIPPED/BLOCKED lock, FAIL is `Tries++`).
 
@@ -155,12 +161,27 @@ cli.NewQuestCmd("myquest", myDef{}, cli.Options{
 		RuleSystem:   map[string]string{             // per-rule coaching keyed by Verdict.RootCause
 			"summary-grounded": "Use ONLY words present in the source.",
 		},
-		// LLM: injected llm.Backend (tests); when set, --model is ignored
+		// LLM:         injected llm.Backend (tests); when set, --model is ignored
+		// Escalate:    stronger fallback llm.Backend (nil ⇒ no escalation)
+		// EscalateOn:  []string of FAIL RootCause IDs that promote an item to Escalate
+		// MaxGenFails: circuit-breaker limit (0 ⇒ 3)
 	},
 }).Execute()
 ```
 
-Run: `myquest loop [--model backend:model] [--max-items N]`. On the `MaxTries`-th FAIL the item locks DONE → `NextTODO` drops it → the loop terminates (monotone convergence).
+Run: `myquest loop [--model backend:model] [--max-items N]`. On the `MaxTries`-th FAIL the item locks DONE → the loop drops it and terminates when all items are terminal (monotone convergence).
+
+Each tick is one turn (compose→generate→judge→record) driven by `turn.md`. There is no in-memory feedback: the prompt is assembled from the item's persistent `Log` alone, so the retry prompt after a FAIL is the exact `Render` output plus the standard failure tail — the same string a human sees from `next`/`submit` (feedback parity, no drift, no double exposure).
+
+### Generation errors and the circuit breaker
+
+- A backend failure (network down, CLI missing, bad output) is **recorded** to the Log as an Attempt with `Kind == quest.KindGenerateError`, but it **consumes no try** — `Tries` counts gate FAIL verdicts only, and the item stays TODO.
+- Termination for a persistent outage is the **circuit breaker**, not `MaxTries`: `MaxGenFails` (default 3) *consecutive* generation failures / judgment misses on one item abort `loop` with an error, leaving the item TODO — an operational outage is not the item's fault. Fix the backend and rerun; the ratchet resumes where it left off.
+- Prompt assembly skips trailing generation errors and anchors on the last *judged* Attempt, so a prior FAIL's feedback survives an infra blip instead of being replaced by an error message.
+
+### Escalation to a stronger backend (Log-derived)
+
+Set `Escalate` (e.g. a paid frontier model) + `EscalateOn` (the FAIL RootCause IDs that signal a capability gap, not a format slip). Every turn derives escalation from the Log — "does any prior FAIL RootCause fall in `EscalateOn`?" — with no persistent latch, so a restarted process makes the same backend choice for the same Log. Empty `EscalateOn` ⇒ never escalate, even when `Escalate` is set. The gate still holds sole PASS authority; escalation only changes which generator is asked, and the expensive backend is invoked only on the residual the cheap one cannot crack.
 
 ### LLM backends (`pkg/llm`)
 
@@ -177,6 +198,57 @@ Run: `myquest loop [--model backend:model] [--max-items N]`. On the `MaxTries`-t
 - Subprocess backends: token `:<model>` or `:default` (CLI's configured model). `REINS_<NAME>_BIN` overrides the binary.
 - **Session is fully stateless by default** (matches HTTP backends + reins' deterministic FAIL-feedback convergence). Opt into carrying the CLI's own conversation with `REINS_<NAME>_SESSION=continue` (stateless recommended — session mode double-exposes the prior attempt).
 - Inject `llm.CallFunc` (HTTP) or the `exec<Name>` package-var seam (subprocess) for network-free tests.
+
+## Judging with a TANGEUL gate document (`gate.md`) — opt-in
+
+By default a quest judges with its `Definition` (`Rules()` aggregation or an `Evaluator` graph) — `Options.Gate == nil` means a 4-method consumer changes **zero** lines. Opt in to move the *judgment* (not `Seed`/`Prepare`/`Render` — those stay Go) into a per-quest markdown document that is parsed, validated, and interpreted at runtime:
+
+```go
+type GateOptions struct {
+	Src      []byte                 // gate.md source (go:embed it to keep a single binary)
+	Path     string                 // display path for load errors; read via os.ReadFile when Src == nil
+	Case     string                 // entry case name; "" ⇒ "제출 통과"
+	Registry *tangeul.Registry      // gate predicate bindings (RulePred registrations)
+	Provider tangeul.GroundProvider // ground name → value (nil ⇒ no ground)
+	Resolver ground.Resolver        // snapshot network seam (nil ⇒ real network)
+}
+```
+
+Wiring, from the reference consumer (`comail/main.go` + `comail/gate.md` + `comail/gate_registry.go`):
+
+```go
+//go:embed gate.md
+var gateMD []byte
+
+func main() {
+	root := cli.NewQuestCmd("comail", comailquest.Def(), cli.Options{
+		Version: "0.3",
+		Gate: &cli.GateOptions{
+			Src:      gateMD,
+			Path:     "comail/gate.md",
+			Case:     "제출 통과",
+			Registry: gateRegistry(),
+			Provider: comailquest.Provider(),
+		},
+	})
+	if err := root.Execute(); err != nil {
+		os.Exit(1)
+	}
+}
+
+func gateRegistry() *tangeul.Registry {
+	reg := tangeul.NewRegistry()
+	_ = reg.RegisterPred("검사", "EmailFormat", tangeul.RulePred(comailquest.RuleEmailFormat()))
+	_ = reg.RegisterPred("검사", "MxMissing", tangeul.RulePred(comailquest.RuleMxMissing(), "source-body", "mx"))
+	// … one RegisterPred per symbol the document references
+	return reg
+}
+```
+
+- **`tangeul.RulePred(r gate.Rule, needs ...string)`** adapts an existing `gate.Rule` into a document predicate. `Pred.ID` inherits `RuleMeta.ID`, so your `Verdict.RootCause` / `RuleSystem` keys stay continuous; ground dependencies are declared in the `needs` args (the binding layer), not on the document surface.
+- **Whole-checked at command start** — the document + registry are validated once before anything runs; a symbol the registry doesn't bind is an immediate command error, never a runtime surprise.
+- **Edit without recompiling** — with `Src == nil` and `Path` set, the `.md` file is read at command start, so a rule-topology edit (precedence, exclusions) reflects without a rebuild. `go:embed` the source instead when you want a single binary.
+- The document is the audit surface: `comail/gate.md` states its 9-rule priority chain (format > placeholder > freemail > … > MX) as readable markdown exclusion lines.
 
 ## Advanced: defeat-graph backend (`pkg/graph`)
 
@@ -215,6 +287,8 @@ v := g.EvaluateStaged(ctx, snap, provider)                  // tier-0 (no ground
 | Date/time normalization | `pkg/temporal` |
 | Short-circuit an untrusted submission | `Prepare`'s `short` verdict |
 | Unattended drive (LLM generates, gate judges) | `Options{Loop}` + `pkg/llm` |
+| Hard items the cheap model can't crack | `LoopOptions{Escalate, EscalateOn}` (Log-derived, restart-safe) |
+| Judgment as an auditable/editable document | `Options{Gate}` + `tangeul.RulePred` (see `comail/gate.md`) |
 
 ## Common Errors and Fixes
 
@@ -226,11 +300,15 @@ v := g.EvaluateStaged(ctx, snap, provider)                  // tier-0 (no ground
 | Item locks DONE without PASS | hit `MaxTries` (3) FAILs | Expected (monotone convergence); inspect Facts — the gate or prompt is mis-specified |
 | Payload reads wrong/empty | wrote `it.Payload` directly | Use `it.SetPayload(v)` / `it.DecodePayload(&v)` only |
 | `Render` mutated state but it vanished | `next` does not Save; Render is read-only | Mutate `s.Meta` in `Prepare` (submit Saves after Prepare), not Render |
+| FAIL feedback appears **twice** in the prompt | `Render` reconstructs its own failure tail from the last Log entry | v0.3.0 breaking change: reins owns the tail (turn assembly appends it) — return the authoring prompt only |
+| `undefined: quest.MetaLoop` | removed in v0.3.0 — the loop seam flag is gone | Delete the reference; compose is Log-only, no flag distinguishes drivers |
+| `loop` aborts: "N consecutive generation-failure(s) … item left TODO" | circuit breaker (`MaxGenFails`, default 3) hit — an operational outage, not the item's fault | Fix the backend/CLI and rerun (the item is still TODO); raise `MaxGenFails` for a flaky backend |
+| gate.md command errors at start (unknown symbol) | the document references a symbol the `Registry` doesn't bind | By design (whole-check at start): `RegisterPred` the predicate or fix the document line |
 | Subprocess backend "command not found" | CLI not on PATH | Install the CLI (`claude`/`grok`/`codex`) and log in, or set `REINS_<NAME>_BIN` |
-| Linking toulmin you don't use | imported `pkg/graph` | `pkg/gate`+`pkg/cli` don't import toulmin — skip the graph if level aggregation suffices |
+| Linking toulmin you don't use | imported `pkg/cli` or `pkg/graph` | Since v0.3.0 `pkg/cli` links tangeul (hence toulmin) unconditionally — the turn document is runtime-interpreted. Only `pkg/gate`/`pkg/quest` stay toulmin-free |
 
 ## Full Documentation
 
-- **`MANUAL.md`** (repo root) — the complete manual for AI agents: package map, defeat-graph topology, staged-eval ground, walkthrough feedback, every backend.
-- **Reference consumer** — `comail/main.go` shows the one-line `cli.NewQuestCmd` wiring.
+- **`MANUAL.md`** (repo root) — the complete manual for AI agents: package map, turn model, defeat-graph topology, staged-eval ground, walkthrough feedback, every backend.
+- **Reference consumer** — `comail/main.go` (the `cli.NewQuestCmd` wiring incl. `Options.Gate`), `comail/gate.md` (a full TANGEUL gate document), `comail/gate_registry.go` (the `RulePred` bindings).
 - **Quest philosophy** — https://www.parkjunwoo.com/tech/how-make-quest.md ("generation is probabilistic, verification is deterministic").
