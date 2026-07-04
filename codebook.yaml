@@ -7,6 +7,7 @@ required:
     ground: "network ground primitives (reins asset like textmatch/temporal) — HTTPBody(url)→body, MXResolves(domain)→deliverable; per-evaluation Snapshot resolves once on first read + caches (determinism, open decision #8); injectable Resolver (default real net stack, tests inject fake → network-free); resolve error surfaced for the caller to reduce to a FAIL Fact"
     temporal: "deterministic time-spec normalizer — converts an AI-identified structured time Spec (calendar/components/offset) to canonical Gregorian ISO (single/interval); undecidable → Determined=false"
     cli: "Cobra command scaffold — the how-make-quest canonical skeleton (scan/next/submit/status/export) plus the rules rulebook; does IO/parsing/output only, never judges state"
+    tangeul: "TANGEUL(.md) 런타임 로더 — ko 파싱→validate 구조검사→심볼 전량검사(resolveSymbols)→케이스별 toulmin.Graph 조립(assembleCase). 백틱 심볼→Go 함수의 결정론적 registry(술어 Pred=순수 판정 / 액션 Action=부수효과 실행, 별도 네임스페이스로 권한 비대칭 기계 강제). tangl/gen 코드젠 조립을 런타임 미러링: once 가드(OnceDone→do→OnceMark)·undo 보상 스택·RunOn 합성·checking 순수 Evaluate·run 사이클 방어. 코드젠 아님 — 문서 수정이 재컴파일 없이 즉시 반영. pkg/gate·pkg/quest는 import하지 않음(무거운 toulmin 격리)"
     llm: "LLM 호출 어댑터 — ollama/xai/gemini chat completion + claude(`claude -p`)·grok(`grok -p`)·codex(`codex exec`) 서브프로세스; generate 단계(L0)만 담당, 판정/래칫과 무관(권위 비대칭); HTTP는 net/http+encoding/json·API 키 env 전용(yaml 폴백 없음), 서브프로세스는 runSubprocess seam 공유·인증은 CLI 자체 로그인 위임(키 없음)"
   type:
     command: "cobra command entrypoint"
