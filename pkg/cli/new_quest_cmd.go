@@ -45,8 +45,8 @@ func NewQuestCmd(name string, def gate.Definition, opts Options) *cobra.Command 
 
 	root.AddCommand(
 		newScanCmd(def, &sessionPath, load),
-		newNextCmd(def, load),
-		newSubmitCmd(def, &sessionPath, &outPath, load),
+		newNextCmd(def, opts.Loop, opts.Gate, &sessionPath, &outPath, load),
+		newSubmitCmd(def, opts.Loop, opts.Gate, &sessionPath, &outPath, load),
 		newStatusCmd(load),
 		newExportCmd(&sessionPath, &outPath, load),
 		newRulesCmd(def),
@@ -54,7 +54,7 @@ func NewQuestCmd(name string, def gate.Definition, opts Options) *cobra.Command 
 	// Attach the loop command only when opted in (opts.Loop != nil), before the
 	// consumer-specific ExtraCommands. nil ⇒ no loop command (backward-compatible).
 	if opts.Loop != nil {
-		root.AddCommand(newLoopCmd(def, opts.Loop, &sessionPath, &outPath, load))
+		root.AddCommand(newLoopCmd(def, opts.Loop, opts.Gate, &sessionPath, &outPath, load))
 	}
 	// Attach consumer-specific subcommands after the canonical ones. Nil or
 	// empty is a no-op, keeping existing callers unaffected.

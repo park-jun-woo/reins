@@ -10,10 +10,14 @@ import "github.com/park-jun-woo/reins/pkg/quest"
 type Definition interface {
 	// Seed creates the initial TODO items from CLI args (files, dirs, a stream).
 	Seed(args []string) ([]*quest.Item, error)
-	// Render returns the authoring prompt + verification context shown by `next`.
-	// It receives the loaded session so it can read run-scoped state from s.Meta
-	// (e.g. a WARC cache dir) when building the prompt. Render is read-only: `next`
-	// does not Save, so Render must never mutate s.Meta.
+	// Render returns the authoring prompt + verification context — the writing prompt
+	// and verification context ONLY. The standard failure tail (the previous FAIL's
+	// feedback) is owned by reins's turn assembly (composeFromLog), not by Render: a
+	// Definition that reconstructs its own tail double-exposes it on the next/loop
+	// prompt (see Phase005 Breaking Change). It receives the loaded session so it can
+	// read run-scoped state from s.Meta (e.g. a WARC cache dir) when building the
+	// prompt. Render is read-only: `next` does not Save, so Render must never mutate
+	// s.Meta.
 	Render(s *quest.Session, it *quest.Item) (string, error)
 	// Prepare decodes a raw submission into an evaluation Context. A non-nil short
 	// verdict short-circuits the gate (e.g. SKIPPED when the source is untrusted).

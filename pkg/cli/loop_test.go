@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence level=error
-//ff:what TestNewLoopCmd — newLoopCmd가 loop 명령을 만들고 flag 기본값(--model: DefaultModel 미설정 ⇒ ollama:gemma4:e4b, 설정 ⇒ 그 값 / --max-items 0=전부)을 노출하며, backend 해석(주입 LLM 우선, 없으면 --model을 FromFlag로 — 잘못된 flag는 루프 전에 에러), load 실패 전파, --max-items 상한, backend 에러 강등(런 완주), defer Save 실패의 stderr 경고 표면화를 검증한다.
+//ff:what TestNewLoopCmd — newLoopCmd가 loop 명령을 만들고 flag 기본값(--model: DefaultModel 미설정 ⇒ ollama:gemma4:e4b, 설정 ⇒ 그 값 / --max-items 0=전부)을 노출하며, backend 해석(주입 LLM 우선, 없으면 --model을 FromFlag로 — 잘못된 flag는 루프 전에 에러), load 실패 전파, --max-items 상한, 지속 backend 에러의 차단기 중단(런 abort)을 검증한다.
 
 package cli
 
@@ -28,7 +28,7 @@ func TestNewLoopCmd(t *testing.T) {
 
 	// runLoop executes a standalone loop command built by newLoopCmd against sess.
 	runLoop := func(opts *LoopOptions, sess string, args ...string) (string, string, error) {
-		c := newLoopCmd(stubDef{}, opts, &sess, &out, func() (*quest.Session, error) { return loadSession(sess) })
+		c := newLoopCmd(stubDef{}, opts, nil, &sess, &out, func() (*quest.Session, error) { return loadSession(sess) })
 		var stdout, stderr bytes.Buffer
 		c.SetOut(&stdout)
 		c.SetErr(&stderr)
@@ -38,7 +38,7 @@ func TestNewLoopCmd(t *testing.T) {
 	}
 
 	// Flag defaults: --model falls back to the package default and --max-items to 0…
-	cmd := newLoopCmd(stubDef{}, &LoopOptions{}, &session, &out, func() (*quest.Session, error) { return loadSession(session) })
+	cmd := newLoopCmd(stubDef{}, &LoopOptions{}, nil, &session, &out, func() (*quest.Session, error) { return loadSession(session) })
 	if got := cmd.Flags().Lookup("model").DefValue; got != defaultLoopModel {
 		t.Fatalf("model default = %q, want %q", got, defaultLoopModel)
 	}
@@ -46,7 +46,7 @@ func TestNewLoopCmd(t *testing.T) {
 		t.Fatalf("max-items default = %q, want %q", got, "0")
 	}
 	// …and opts.DefaultModel overrides the --model default.
-	custom := newLoopCmd(stubDef{}, &LoopOptions{DefaultModel: "stub:model"}, &session, &out, func() (*quest.Session, error) { return loadSession(session) })
+	custom := newLoopCmd(stubDef{}, &LoopOptions{DefaultModel: "stub:model"}, nil, &session, &out, func() (*quest.Session, error) { return loadSession(session) })
 	if got := custom.Flags().Lookup("model").DefValue; got != "stub:model" {
 		t.Fatalf("model default with DefaultModel = %q, want %q", got, "stub:model")
 	}
@@ -87,27 +87,14 @@ func TestNewLoopCmd(t *testing.T) {
 		t.Fatalf("second loop output = %q, want 'processed 1 item(s)'", stdout)
 	}
 
-	// A backend error is demoted to an item FAIL, so the loop completes without error.
+	// A persistent backend error trips the circuit breaker and aborts the loop
+	// (BUG-002 reversal, decision 2).
 	failSession := filepath.Join(dir, "fail.json")
 	if _, err := newLoopRoot(t, opts, failSession, out, "scan", "x"); err != nil {
 		t.Fatalf("scan fail session: %v", err)
 	}
 	failing := &LoopOptions{LLM: llm.CallFunc(func(system, user string) (string, error) { return "", errBackend })}
-	if _, _, err := runLoop(failing, failSession); err != nil {
-		t.Fatalf("loop = %v, want nil (backend error is demoted, not propagated)", err)
-	}
-
-	// A deferred Save failure is surfaced as a stderr warning, not a hard error.
-	roDir := filepath.Join(dir, "ro")
-	if err := os.Mkdir(roDir, 0o555); err != nil {
-		t.Fatalf("mkdir ro: %v", err)
-	}
-	t.Cleanup(func() { os.Chmod(roDir, 0o755) })
-	_, stderr, err := runLoop(opts.Loop, filepath.Join(roDir, "session.json"))
-	if err != nil {
-		t.Fatalf("loop on read-only dir: %v", err)
-	}
-	if !strings.Contains(stderr, "warning: save session after loop") {
-		t.Fatalf("stderr = %q, want save warning", stderr)
+	if _, _, err := runLoop(failing, failSession); err == nil {
+		t.Fatal("loop = nil, want the persistent backend outage to abort the run")
 	}
 }

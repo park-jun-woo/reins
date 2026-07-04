@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence level=error
-//ff:what `submit --key <k> [--in <file>|-]` 명령. 세션 Find→TODO 확인→제출물 raw 로드→def.Prepare(s, it, raw)(세션을 넘겨 Prepare가 s.Meta를 읽고 갱신; 직후 Save로 영속)→(short verdict, def가 gate.Evaluator면 ev.Evaluate(그래프), 아니면 gate.Evaluate(Rules))→quest.Apply(UTC RFC3339)→Save→Export 후, 결과와 FAIL 시 Fact 피드백을 출력한다.
+//ff:what `submit --key <k> [--in <file>|-]` 명령. --key 확인→세션 로드→제출물 raw 로드→턴 런타임 조립(백엔드 없음)·opts.Gate 배선→runTurnSubmit로 업무 `제출`을 진행한다(판정·잠금·기록은 턴 그래프가, Find/TODO 확인·판정 불발 승격은 runTurnSubmit이 소유). 결과와 FAIL 시 피드백은 renderVerdict가 출력한다.
 
 package cli
 
@@ -7,13 +7,14 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/spf13/cobra"
 )
 
-// newSubmitCmd evaluates a submission for one item through the gate, applies the
-// ratchet transition, exports terminal items, and prints the outcome plus any Facts.
-func newSubmitCmd(def gate.Definition, sessionPath, outPath *string, load sessionLoader) *cobra.Command {
+// newSubmitCmd builds the `submit` command: it validates --key, loads the session and the
+// raw submission, assembles a turn runtime (no backend), wires Options.Gate, and runs the
+// `제출` endpoint via runTurnSubmit — the turn graph owns judgment/lock/record while
+// runTurnSubmit owns Find, the TODO check, and judgment-miss promotion.
+func newSubmitCmd(def gate.Definition, loopOpts *LoopOptions, gateOpts *GateOptions, sessionPath, outPath *string, load sessionLoader) *cobra.Command {
 	var (
 		key    string
 		inPath string
@@ -29,23 +30,18 @@ func newSubmitCmd(def gate.Definition, sessionPath, outPath *string, load sessio
 			if err != nil {
 				return err
 			}
-			it, err := s.Find(key)
-			if err != nil {
-				return err
-			}
-			if it.State != quest.TODO {
-				return fmt.Errorf("item %s is %s, not TODO", key, it.State)
-			}
 			raw, err := readSubmission(cmd, inPath)
 			if err != nil {
 				return err
 			}
-			verdict, err := evaluateAndApply(def, s, it, raw, *outPath, *sessionPath)
+			rt, err := newTurnRuntime(def, loopOpts, s, *sessionPath, *outPath, nil)
 			if err != nil {
 				return err
 			}
-			printSubmit(cmd.OutOrStdout(), key, it, verdict)
-			return nil
+			if err := rt.wireGate(gateOpts); err != nil {
+				return err
+			}
+			return runTurnSubmit(rt, key, raw, cmd.OutOrStdout())
 		},
 	}
 	cmd.Flags().StringVar(&key, "key", "", "item key to submit (required)")
