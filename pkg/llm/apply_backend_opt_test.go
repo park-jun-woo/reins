@@ -14,6 +14,12 @@ func TestApplyBackendOpt(t *testing.T) {
 	if opts.MaxOutputTokens != 4096 {
 		t.Fatalf("MaxOutputTokens = %d, want 4096", opts.MaxOutputTokens)
 	}
+	if err := applyBackendOpt(&opts, "num_ctx", "8192"); err != nil {
+		t.Fatalf("num_ctx: %v", err)
+	}
+	if opts.NumCtx != 8192 {
+		t.Fatalf("NumCtx = %d, want 8192", opts.NumCtx)
+	}
 	if err := applyBackendOpt(&opts, "temperature", "0.25"); err != nil {
 		t.Fatalf("temperature: %v", err)
 	}

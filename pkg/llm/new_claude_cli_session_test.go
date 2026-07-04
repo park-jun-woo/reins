@@ -18,8 +18,6 @@ func TestNewClaudeCLISession(t *testing.T) {
 		{name: "continue", set: true, val: "continue", want: Continue},
 	}
 	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			assertClaudeCLISession(t, tc)
-		})
+		t.Run(tc.name, func(t *testing.T) { assertClaudeCLISession(t, tc) })
 	}
 }
