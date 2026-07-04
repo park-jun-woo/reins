@@ -3,7 +3,7 @@ module github.com/park-jun-woo/reins
 go 1.22
 
 require (
-	github.com/park-jun-woo/toulmin v0.1.0
+	github.com/park-jun-woo/toulmin v0.3.1-0.20260703130621-597fa032732d
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/text v0.16.0
 )
