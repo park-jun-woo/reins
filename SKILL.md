@@ -4,7 +4,7 @@ description: Build a quest CLI in Go with the reins framework — it moves the a
 license: MIT
 metadata:
   author: park-jun-woo
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # reins-quest — Build a Quest CLI Whose "Done" Is Judged by a Machine
@@ -301,7 +301,7 @@ v := g.EvaluateStaged(ctx, snap, provider)                  // tier-0 (no ground
 | Payload reads wrong/empty | wrote `it.Payload` directly | Use `it.SetPayload(v)` / `it.DecodePayload(&v)` only |
 | `Render` mutated state but it vanished | `next` does not Save; Render is read-only | Mutate `s.Meta` in `Prepare` (submit Saves after Prepare), not Render |
 | FAIL feedback appears **twice** in the prompt | `Render` reconstructs its own failure tail from the last Log entry | v0.3.0 breaking change: reins owns the tail (turn assembly appends it) — return the authoring prompt only |
-| `undefined: quest.MetaLoop` | removed in v0.3.0 — the loop seam flag is gone | Delete the reference; compose is Log-only, no flag distinguishes drivers |
+| `undefined: quest.MetaLoop` | removed in v0.3.0 — the session loop-seam flag is gone (compose is Log-only) | The run mode a `Definition` still needs at `Prepare` time arrives as the `auto bool` argument (v0.3.1): true under the loop tick, false for manual next/submit. Branch on it instead of reading session meta |
 | `loop` aborts: "N consecutive generation-failure(s) … item left TODO" | circuit breaker (`MaxGenFails`, default 3) hit — an operational outage, not the item's fault | Fix the backend/CLI and rerun (the item is still TODO); raise `MaxGenFails` for a flaky backend |
 | gate.md command errors at start (unknown symbol) | the document references a symbol the `Registry` doesn't bind | By design (whole-check at start): `RegisterPred` the predicate or fix the document line |
 | Subprocess backend "command not found" | CLI not on PATH | Install the CLI (`claude`/`grok`/`codex`) and log in, or set `REINS_<NAME>_BIN` |
