@@ -22,8 +22,9 @@ func (rt *turnRuntime) gateVerdict(ctx toulmin.Context) (quest.Verdict, error) {
 		return quest.Verdict{}, fmt.Errorf("turn: gate reached without an item")
 	}
 	raw, _ := strOf(ctx, ctxSubmission)
+	auto := autoOf(ctx)
 	if rt.gateDoc != nil {
-		return rt.gateDocVerdict(it, []byte(raw))
+		return rt.gateDocVerdict(it, []byte(raw), auto)
 	}
-	return computeVerdict(rt.def, rt.s, it, []byte(raw))
+	return computeVerdict(rt.def, rt.s, it, []byte(raw), auto)
 }

@@ -51,14 +51,14 @@ func TestGateDocVerdict(t *testing.T) {
 
 	t.Run("prepare error propagates", func(t *testing.T) {
 		rt, it := newRT(t, errDef{prepareErr: true})
-		if _, err := rt.gateDocVerdict(it, []byte("x")); err == nil {
+		if _, err := rt.gateDocVerdict(it, []byte("x"), false); err == nil {
 			t.Fatal("gateDocVerdict = nil error, want Prepare error")
 		}
 	})
 
 	t.Run("prepare short-circuit SKIP bypasses the document", func(t *testing.T) {
 		rt, it := newRT(t, stubDef{})
-		v, err := rt.gateDocVerdict(it, []byte("skip"))
+		v, err := rt.gateDocVerdict(it, []byte("skip"), false)
 		if err != nil {
 			t.Fatalf("gateDocVerdict: %v", err)
 		}
@@ -69,14 +69,14 @@ func TestGateDocVerdict(t *testing.T) {
 
 	t.Run("document judges bad FAIL and good PASS", func(t *testing.T) {
 		rt, it := newRT(t, stubDef{})
-		v, err := rt.gateDocVerdict(it, []byte("bad"))
+		v, err := rt.gateDocVerdict(it, []byte("bad"), false)
 		if err != nil {
 			t.Fatalf("gateDocVerdict(bad): %v", err)
 		}
 		if v.Outcome != quest.OutFail || v.RootCause != "형식오류" {
 			t.Fatalf("bad verdict = %+v, want FAIL with RootCause 형식오류", v)
 		}
-		v, err = rt.gateDocVerdict(it, []byte("good"))
+		v, err = rt.gateDocVerdict(it, []byte("good"), false)
 		if err != nil {
 			t.Fatalf("gateDocVerdict(good): %v", err)
 		}

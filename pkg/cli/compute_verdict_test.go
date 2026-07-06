@@ -24,7 +24,7 @@ func TestComputeVerdict(t *testing.T) {
 
 	t.Run("rules aggregate PASS", func(t *testing.T) {
 		s, it := newItem()
-		v, err := computeVerdict(stubDef{}, s, it, []byte("good"))
+		v, err := computeVerdict(stubDef{}, s, it, []byte("good"), false)
 		if err != nil {
 			t.Fatalf("computeVerdict: %v", err)
 		}
@@ -38,7 +38,7 @@ func TestComputeVerdict(t *testing.T) {
 
 	t.Run("prepare short-circuit SKIP", func(t *testing.T) {
 		s, it := newItem()
-		v, err := computeVerdict(stubDef{}, s, it, []byte("skip"))
+		v, err := computeVerdict(stubDef{}, s, it, []byte("skip"), false)
 		if err != nil {
 			t.Fatalf("computeVerdict: %v", err)
 		}
@@ -49,7 +49,7 @@ func TestComputeVerdict(t *testing.T) {
 
 	t.Run("evaluator graph FAIL carries RootCause", func(t *testing.T) {
 		s, it := newItem()
-		v, err := computeVerdict(graphDef{}, s, it, []byte("bad"))
+		v, err := computeVerdict(graphDef{}, s, it, []byte("bad"), false)
 		if err != nil {
 			t.Fatalf("computeVerdict: %v", err)
 		}
@@ -63,7 +63,7 @@ func TestComputeVerdict(t *testing.T) {
 
 	t.Run("prepare error propagates", func(t *testing.T) {
 		s, it := newItem()
-		if _, err := computeVerdict(errDef{prepareErr: true}, s, it, []byte("x")); err == nil {
+		if _, err := computeVerdict(errDef{prepareErr: true}, s, it, []byte("x"), false); err == nil {
 			t.Fatal("computeVerdict = nil error, want Prepare error")
 		}
 	})

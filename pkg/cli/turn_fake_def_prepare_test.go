@@ -8,7 +8,7 @@ import (
 	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
-func (d fakeDef) Prepare(_ *quest.Session, it *quest.Item, raw []byte) (gate.Context, *quest.Verdict, error) {
+func (d fakeDef) Prepare(_ *quest.Session, it *quest.Item, raw []byte, _ bool) (gate.Context, *quest.Verdict, error) {
 	if d.prepErr != nil {
 		return gate.Context{}, nil, d.prepErr
 	}

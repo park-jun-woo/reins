@@ -15,12 +15,7 @@ import (
 func predIsAuto() tangeul.Pred {
 	return tangeul.Pred{
 		Fn: func(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
-			v, ok := ctx.Get(ctxAuto)
-			if !ok {
-				return false, nil
-			}
-			b, ok := v.(bool)
-			return ok && b, nil
+			return autoOf(ctx), nil
 		},
 	}
 }

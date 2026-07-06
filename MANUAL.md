@@ -48,7 +48,7 @@ Implement the four `gate.Definition` methods and reins supplies the rest:
 type Definition interface {
     Seed(args []string) ([]*quest.Item, error)            // input → initial TODOs
     Render(s *quest.Session, it *quest.Item) (string, error)                // the authoring prompt `next` shows (read-only s.Meta)
-    Prepare(s *quest.Session, it *quest.Item, raw []byte) (gate.Context, *quest.Verdict, error) // decode a submission (short-circuit if non-nil; may update s.Meta)
+    Prepare(s *quest.Session, it *quest.Item, raw []byte, auto bool) (gate.Context, *quest.Verdict, error) // decode a submission (short-circuit if non-nil; may update s.Meta); auto = run mode (true under the loop tick, false for manual next/submit)
     Rules() []gate.Rule                                   // the gate's violation-rule catalog
 }
 
@@ -276,7 +276,11 @@ the document surface. Reference consumer: **comail** — `comail/main.go` (go:em
 context only" — the standard failure tail is owned by `composeFromLog`, so a `Definition` must not
 reconstruct its own tail from the previous Log entry (doing so double-exposes it on the next/loop
 prompt; see the `gate.Definition.Render` doc comment). `quest.MetaLoop` is removed — the old loop
-seam flag is gone because compose is Log-only and there is nothing left to seam.
+seam flag on the session is gone because compose is Log-only and nothing may seam through the
+session. The run mode a Definition still needs at `Prepare` time (e.g. to write a generated
+artifact to disk only under the loop) now arrives as an explicit `auto bool` argument to `Prepare`,
+derived from the turn ctx's `ctxAuto` (true under the internal tick driver, false for manual
+next/submit) — an argument, not persisted state, so determinism and Log-only compose hold.
 
 ---
 
