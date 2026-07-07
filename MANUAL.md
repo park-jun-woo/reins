@@ -272,7 +272,7 @@ the document surface. Reference consumer: **comail** — `comail/main.go` (go:em
 `Options.Gate`), `comail/gate_registry.go` (8 predicates bound under the `검사` alias),
 `comail/internal/comailquest/provider.go` (the `tangeul.GroundProvider`).
 
-**Breaking changes (v0.3.0).** `Render`'s contract narrows to "authoring prompt + verification
+**Breaking changes (v0.3.1).** `Render`'s contract narrows to "authoring prompt + verification
 context only" — the standard failure tail is owned by `composeFromLog`, so a `Definition` must not
 reconstruct its own tail from the previous Log entry (doing so double-exposes it on the next/loop
 prompt; see the `gate.Definition.Render` doc comment). `quest.MetaLoop` is removed — the old loop
