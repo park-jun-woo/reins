@@ -6,8 +6,8 @@ package tangeul
 import (
 	"testing"
 
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // TestResolveExec: a run edge (nil Func) passes, a registered action passes,

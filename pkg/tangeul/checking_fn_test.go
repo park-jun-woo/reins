@@ -6,7 +6,7 @@ package tangeul
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestCheckingFn: the composed checking predicate returns (true, results) when
@@ -19,7 +19,7 @@ func TestCheckingFn(t *testing.T) {
 	ctx := toulmin.NewContext()
 	ctx.Set("complete", true)
 	ok, ev := fn(ctx, nil)
-	if !ok {
+	if ok != 1.0 {
 		t.Fatalf("active target: ok=false want true (evidence %v)", ev)
 	}
 	if _, isResults := ev.([]toulmin.EvalResult); !isResults {
@@ -27,7 +27,7 @@ func TestCheckingFn(t *testing.T) {
 	}
 
 	ok, ev = fn(toulmin.NewContext(), nil)
-	if ok {
+	if ok != -1.0 {
 		t.Fatalf("inactive target: ok=true want false (evidence %v)", ev)
 	}
 	if _, isResults := ev.([]toulmin.EvalResult); !isResults {
@@ -36,13 +36,13 @@ func TestCheckingFn(t *testing.T) {
 
 	// Error branch: a 2-cycle makes toulmin's Evaluate fail.
 	g := toulmin.NewGraph("cyc")
-	a := g.Rule(asRuleFunc(alwaysActive))
+	a := g.Rule(asRuleFunc(alwaysActive)).With(ConstSpec{Name: "a"})
 	b := g.Counter(asRuleFunc(alwaysActive)).With(ConstSpec{Name: "b"})
 	a.Attacks(b)
 	b.Attacks(a)
 	bad := checkingFn(map[string]*caseRT{"cyc": {name: "cyc", g: g}}, "cyc")
 	ok, ev = bad(toulmin.NewContext(), nil)
-	if ok {
+	if ok != -1.0 {
 		t.Fatal("cyclic target: ok=true want false")
 	}
 	if _, isErr := ev.(error); !isErr {

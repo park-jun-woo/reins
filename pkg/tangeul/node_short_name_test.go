@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestNodeShortName: with no specs the name is just the shortened func base;

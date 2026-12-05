@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // TestCompensateRun: with no armed stack (compensation succeeds as a no-op)

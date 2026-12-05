@@ -3,13 +3,13 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // alwaysActive is the tautology warrant function used as the deterministic
 // default for a bare general rule (no using/checking clause). Codegen resolves a
 // bare node to a same-named Go function, but the runtime registry has no such
 // function, so it is given a tautology instead. Misfire risk is offset by the
 // bare-counter/except ban plus whole-document symbol checking in resolveSymbols.
-func alwaysActive(_ toulmin.Context, _ toulmin.Specs) (bool, any) {
-	return true, nil
+func alwaysActive(_ toulmin.Context, _ toulmin.Specs) (float64, any) {
+	return 1.0, nil
 }

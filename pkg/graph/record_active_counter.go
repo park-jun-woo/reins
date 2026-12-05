@@ -5,7 +5,7 @@ package graph
 
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // recordActiveCounter inspects one trace entry: if it is an activated, non-warrant

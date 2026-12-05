@@ -6,7 +6,7 @@ package tangeul
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // EvaluateCase reads a single case in Evaluate mode (pure, no side effects). It

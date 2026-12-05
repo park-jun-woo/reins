@@ -5,7 +5,7 @@ package cli
 
 import (
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // predAllTerminal is the turn registry's `래칫`.`allTerminal` predicate (decision 4):
@@ -14,8 +14,11 @@ import (
 // judges honestly without any "remaining work" ctx input surface.
 func (rt *turnRuntime) predAllTerminal() tangeul.Pred {
 	return tangeul.Pred{
-		Fn: func(_ toulmin.Context, _ toulmin.Specs) (bool, any) {
-			return rt.s.NextTODO() == nil, nil
+		Fn: func(_ toulmin.Context, _ toulmin.Specs) (float64, any) {
+			if rt.s.NextTODO() == nil {
+				return 1.0, nil
+			}
+			return -1.0, nil
 		},
 	}
 }

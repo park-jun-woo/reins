@@ -4,8 +4,8 @@
 package tangeul
 
 import (
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // caseRT is one assembled case's runtime: its name, its own toulmin.Graph, the

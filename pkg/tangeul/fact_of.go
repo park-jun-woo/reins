@@ -5,7 +5,7 @@ package tangeul
 
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // factOf moves a remaining node's TraceEntry.Evidence into a quest.Fact. If the

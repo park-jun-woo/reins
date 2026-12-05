@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 func TestCoffeeGoldenTrace(t *testing.T) {

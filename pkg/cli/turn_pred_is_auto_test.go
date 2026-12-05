@@ -6,24 +6,24 @@ package cli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestPredIsAuto pins the isAuto predicate (decision 5): an unset CtxAuto (manual)
 // and a mistyped value stay inactive, a true flag activates automatic driving.
 func TestPredIsAuto(t *testing.T) {
 	fn := predIsAuto().Fn
-	if on, _ := fn(toulmin.NewContext(), nil); on {
+	if on, _ := fn(toulmin.NewContext(), nil); on != -1.0 {
 		t.Fatal("isAuto(absent) = true, want false")
 	}
 	mistyped := toulmin.NewContext()
 	mistyped.Set(ctxAuto, "yes")
-	if on, _ := fn(mistyped, nil); on {
+	if on, _ := fn(mistyped, nil); on != -1.0 {
 		t.Fatal("isAuto(mistyped) = true, want false")
 	}
 	auto := toulmin.NewContext()
 	auto.Set(ctxAuto, true)
-	if on, _ := fn(auto, nil); !on {
+	if on, _ := fn(auto, nil); on != 1.0 {
 		t.Fatal("isAuto(true) = false, want true")
 	}
 }

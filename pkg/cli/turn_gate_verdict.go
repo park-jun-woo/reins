@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // gateVerdict is predGatePass's compute half, selecting the judgment path: it reads the

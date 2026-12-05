@@ -6,12 +6,12 @@ package tangeul
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 func TestRegistry(t *testing.T) {
 	reg := NewRegistry()
-	p := Pred{Fn: func(toulmin.Context, toulmin.Specs) (bool, any) { return true, nil }}
+	p := Pred{Fn: func(toulmin.Context, toulmin.Specs) (float64, any) { return 1.0, nil }}
 	if err := reg.RegisterPred("a", "x", p); err != nil {
 		t.Fatalf("first pred register: %v", err)
 	}

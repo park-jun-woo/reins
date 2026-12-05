@@ -6,7 +6,7 @@ package cli
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // predTriesExhausted is the turn registry's `래칫`.`triesExhausted` counter predicate:
@@ -16,16 +16,19 @@ import (
 // reads, so the threshold has one source of truth.
 func predTriesExhausted() tangeul.Pred {
 	return tangeul.Pred{
-		Fn: func(ctx toulmin.Context, specs toulmin.Specs) (bool, any) {
+		Fn: func(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
 			v, ok := ctx.Get(ctxItem)
 			if !ok {
-				return false, nil
+				return -1.0, nil
 			}
 			it, ok := v.(*quest.Item)
 			if !ok {
-				return false, nil
+				return -1.0, nil
 			}
-			return it.Tries >= triesThreshold(specs), nil
+			if it.Tries >= triesThreshold(specs) {
+				return 1.0, nil
+			}
+			return -1.0, nil
 		},
 	}
 }

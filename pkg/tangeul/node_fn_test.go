@@ -6,8 +6,8 @@ package tangeul
 import (
 	"testing"
 
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // TestNodeFn: the three node-predicate resolutions — using → registry predicate
@@ -16,7 +16,7 @@ import (
 func TestNodeFn(t *testing.T) {
 	reg := NewRegistry()
 	if err := reg.RegisterPred("센서", "isOn", Pred{
-		Fn:    func(toulmin.Context, toulmin.Specs) (bool, any) { return true, "hit" },
+		Fn:    func(toulmin.Context, toulmin.Specs) (float64, any) { return 1.0, "hit" },
 		Needs: []string{"전원"},
 	}); err != nil {
 		t.Fatal(err)
@@ -31,7 +31,7 @@ func TestNodeFn(t *testing.T) {
 		if len(needs) != 1 || needs[0] != "전원" {
 			t.Fatalf("using: needs=%v, want [전원]", needs)
 		}
-		if ok, ev := fn(toulmin.NewContext(), nil); !ok || ev != "hit" {
+		if ok, ev := fn(toulmin.NewContext(), nil); ok != 1.0 || ev != "hit" {
 			t.Fatalf("using: fn = (%v,%v), want (true,hit)", ok, ev)
 		}
 	})
@@ -45,7 +45,7 @@ func TestNodeFn(t *testing.T) {
 		if id != "대상" || needs != nil {
 			t.Fatalf("checking: id=%q needs=%v, want 대상/nil", id, needs)
 		}
-		if ok, _ := fn(toulmin.NewContext(), nil); !ok {
+		if ok, _ := fn(toulmin.NewContext(), nil); ok != 1.0 {
 			t.Fatal("checking: composed predicate inactive on an active target case")
 		}
 	})
@@ -56,7 +56,7 @@ func TestNodeFn(t *testing.T) {
 		if id != "유효" || needs != nil {
 			t.Fatalf("bare: id=%q needs=%v, want 유효/nil", id, needs)
 		}
-		if ok, ev := fn(nil, nil); !ok || ev != nil {
+		if ok, ev := fn(nil, nil); ok != 1.0 || ev != nil {
 			t.Fatalf("bare: fn = (%v,%v), want tautology (true,nil)", ok, ev)
 		}
 	})

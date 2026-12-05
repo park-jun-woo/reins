@@ -5,7 +5,7 @@ package cli
 
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // newTurnCtx builds a fresh toulmin ctx for one turn (one tick = one ctx), loading the item

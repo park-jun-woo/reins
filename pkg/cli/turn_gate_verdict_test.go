@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestGateVerdict pins the verdict computation: a ctx without an item errors, a

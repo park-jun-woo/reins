@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // traceIndex scans every warrant EvalResult's trace and builds a node-short-name
 // (TraceEntry.Name) → TraceEntry map, keeping the first occurrence. In a multi-warrant

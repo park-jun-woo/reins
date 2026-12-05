@@ -5,7 +5,7 @@ package cli
 
 import (
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // questComplete reports whether the 퀘스트 완료 case is active (all items terminal),

@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // selectRootCause partitions the remaining violation nodes into the root cause
 // (decisive blow) and the other remaining nodes (siblings). Same rule as

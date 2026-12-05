@@ -4,7 +4,7 @@ description: Build a quest CLI in Go with the reins framework — it moves the a
 license: MIT
 metadata:
   author: park-jun-woo
-  version: "0.3.1"
+  version: "0.4.0"
 ---
 
 # reins-quest — Build a Quest CLI Whose "Done" Is Judged by a Machine
@@ -31,7 +31,7 @@ reins is a library you import from your own Go module:
 go get github.com/park-jun-woo/reins@latest
 ```
 
-**Prerequisites:** Go 1.25+. reins pulls `github.com/park-jun-woo/toulmin`. Since v0.3.1, `pkg/cli` links it unconditionally (the turn document is interpreted at runtime); `pkg/gate`/`pkg/quest` stay toulmin-free.
+**Prerequisites:** Go 1.25+. reins pulls the toulmin engine `github.com/park-jun-woo/toulmin/go` (rule functions are `func(toulmin.Context, toulmin.Specs) (float64, any)`: verdict in [-1, 1], positive = holds). Since v0.3.1, `pkg/cli` links it unconditionally (the turn document is interpreted at runtime); `pkg/gate`/`pkg/quest` stay toulmin-free.
 
 ## The Mental Model (read first)
 
@@ -257,7 +257,7 @@ Use **only** when rules are not independent (one violation makes another moot) a
 ```go
 g := graph.NewGraph("myquest")
 // tautology PASS warrant — supply your own always-true fn (graph has no exported helper)
-pass := g.Warrant(func(toulmin.Context, toulmin.Specs) (bool, any) { return true, nil })
+pass := g.Warrant(func(toulmin.Context, toulmin.Specs) (float64, any) { return 1.0, nil })
 fmtR := g.Counter(ruleEmailFormat, gate.LevelFail).Attacks(pass)
 holder := g.Counter(ruleSourceLacksEmail, gate.LevelFail).Attacks(pass).Needs("source-body")
 fmtR.Supersedes(holder)                                      // deterministic precedence (replaces hand-rolled guards)

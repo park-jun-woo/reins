@@ -8,7 +8,7 @@ import (
 
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestVerdictOf pins the memoized-verdict lookup: an absent CtxVerdict and a mistyped

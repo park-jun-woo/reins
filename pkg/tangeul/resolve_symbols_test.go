@@ -6,8 +6,8 @@ package tangeul
 import (
 	"testing"
 
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // TestResolveSymbols: every branch of the whole-document symbol check —
@@ -17,7 +17,7 @@ import (
 // action each fail.
 func TestResolveSymbols(t *testing.T) {
 	reg := NewRegistry()
-	if err := reg.RegisterPred("센서", "isOn", Pred{Fn: func(toulmin.Context, toulmin.Specs) (bool, any) { return true, nil }}); err != nil {
+	if err := reg.RegisterPred("센서", "isOn", Pred{Fn: func(toulmin.Context, toulmin.Specs) (float64, any) { return 1.0, nil }}); err != nil {
 		t.Fatal(err)
 	}
 	if err := reg.RegisterAction("팔", "move", func(toulmin.Context) error { return nil }); err != nil {

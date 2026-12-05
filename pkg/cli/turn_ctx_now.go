@@ -6,7 +6,7 @@ package cli
 import (
 	"time"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // nowOf reads CtxNow (the UTC RFC3339 timestamp the driver injects once at tick start) so

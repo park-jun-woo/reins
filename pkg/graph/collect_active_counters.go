@@ -5,7 +5,7 @@ package graph
 
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // collectActiveCounters scans each warrant's trace and collects every activated

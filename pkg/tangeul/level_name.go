@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // levelName maps a toulmin.Level to a human-readable label (Fail→"Fail",
 // Review→"Review", otherwise "Unset"). It is only for the walkthrough's root-cause

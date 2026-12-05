@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // nodeActive reports whether the named node was read as activated in the trace: it
 // finds the node's Short via bindOf and checks that entry's Activated in the trace

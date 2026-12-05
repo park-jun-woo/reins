@@ -5,7 +5,7 @@ package cli
 
 import (
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // actRecordAttempt is the turn registry's `래칫`.`recordAttempt` action (recording a judged

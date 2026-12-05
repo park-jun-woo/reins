@@ -6,8 +6,8 @@ package tangeul
 import (
 	"fmt"
 
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // Run executes a tangl:Provides endpoint (the runtime counterpart of

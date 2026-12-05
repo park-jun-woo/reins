@@ -6,7 +6,7 @@ package tangeul
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 func TestCoffeeTickIdempotency(t *testing.T) {

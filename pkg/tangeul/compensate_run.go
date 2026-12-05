@@ -4,8 +4,8 @@
 package tangeul
 
 import (
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // compensateRun handles a failed case run: it fires the compensation stack

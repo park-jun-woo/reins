@@ -3,13 +3,16 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // boolPred builds a predicate that reads a boolean ctx key.
 func boolPred(key string) Pred {
-	return Pred{Fn: func(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+	return Pred{Fn: func(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
 		v, _ := ctx.Get(key)
 		b, _ := v.(bool)
-		return b, nil
+		if b {
+			return 1.0, nil
+		}
+		return -1.0, nil
 	}}
 }

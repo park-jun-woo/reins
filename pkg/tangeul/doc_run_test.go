@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // TestDocRunBranches: every branch of Doc.Run — an unknown endpoint errors; a

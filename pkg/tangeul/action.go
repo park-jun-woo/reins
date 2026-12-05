@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // ActionFunc is a do/undo action. It performs a side effect and returns an
 // error; on error the enclosing Run aborts and takes the compensation

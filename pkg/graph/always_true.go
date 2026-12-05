@@ -3,12 +3,12 @@
 
 package graph
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // alwaysTrue is an always-active warrant function. Use it as the fn of the
 // tautology PASS warrant that violation counters attack. toulmin's isWarrant
 // excludes attacker nodes from results, so an always-active warrant is required
 // for Evaluate to emit one result whose trace carries each counter's Activated.
-func alwaysTrue(_ toulmin.Context, _ toulmin.Specs) (bool, any) {
-	return true, nil
+func alwaysTrue(_ toulmin.Context, _ toulmin.Specs) (float64, any) {
+	return 1.0, nil
 }

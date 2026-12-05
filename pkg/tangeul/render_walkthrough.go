@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // renderWalkthrough builds the agent-facing strategy text from the remaining nodes and

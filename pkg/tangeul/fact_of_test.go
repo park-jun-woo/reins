@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestFactOf: a toulmin.Fact evidence maps Where/Expected/Actual to strings

@@ -6,7 +6,7 @@ package graph
 import (
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // Evaluate reads the verdict per the §② model: it evaluates the PASS warrant with

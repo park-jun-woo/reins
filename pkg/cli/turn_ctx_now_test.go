@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestNowOf pins the CtxNow read: a non-empty string comes back as-is, while an

@@ -5,7 +5,7 @@ package cli
 
 import (
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // predHasVerdict is the turn registry's `래칫`.`hasVerdict` predicate (decision 1): active
@@ -15,9 +15,12 @@ import (
 // verdict including FAIL activates it.
 func predHasVerdict() tangeul.Pred {
 	return tangeul.Pred{
-		Fn: func(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+		Fn: func(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
 			_, ok := ctx.Get(tangeul.CtxVerdict)
-			return ok, nil
+			if ok {
+				return 1.0, nil
+			}
+			return -1.0, nil
 		},
 	}
 }

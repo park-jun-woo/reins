@@ -6,7 +6,7 @@ package tangeul
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestTraceIndex: a node duplicated across warrant traces keeps its first

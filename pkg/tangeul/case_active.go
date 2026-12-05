@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // CaseActive reports whether any warrant result is active (Verdict > 0), the
 // counterpart of gen's tanglCaseActive helper. Checking closures and tick

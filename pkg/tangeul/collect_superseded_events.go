@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // collectSupersededEvents reconstructs the absorbed side-branch events from the case's
 // `excludes` edges (in document order). For each edge, if the absorbed node is active

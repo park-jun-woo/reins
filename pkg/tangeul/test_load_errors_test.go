@@ -6,11 +6,11 @@ package tangeul
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 func TestLoadErrors(t *testing.T) {
-	pred := Pred{Fn: func(toulmin.Context, toulmin.Specs) (bool, any) { return true, nil }}
+	pred := Pred{Fn: func(toulmin.Context, toulmin.Specs) (float64, any) { return 1.0, nil }}
 	act := func(toulmin.Context) error { return nil }
 
 	// (a) unregistered predicate — using node with no registered symbol.

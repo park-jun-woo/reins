@@ -8,7 +8,7 @@ import (
 
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestRulePred: the adapter carries Meta.ID and needs; a missing CtxGate, a
@@ -29,23 +29,23 @@ func TestRulePred(t *testing.T) {
 	if p.ID != "r1" || len(p.Needs) != 1 || p.Needs[0] != "source-body" {
 		t.Fatalf("pred meta = (%q, %v), want (r1, [source-body])", p.ID, p.Needs)
 	}
-	if ok, ev := p.Fn(toulmin.NewContext(), nil); ok || ev != nil {
+	if ok, ev := p.Fn(toulmin.NewContext(), nil); ok != -1.0 || ev != nil {
 		t.Fatalf("missing CtxGate: (%v, %v), want (false, nil)", ok, ev)
 	}
 	bad := toulmin.NewContext()
 	bad.Set(CtxGate, 42)
-	if ok, ev := p.Fn(bad, nil); ok || ev != nil {
+	if ok, ev := p.Fn(bad, nil); ok != -1.0 || ev != nil {
 		t.Fatalf("non-gate.Context: (%v, %v), want (false, nil)", ok, ev)
 	}
 	quiet := toulmin.NewContext()
 	quiet.Set(CtxGate, gate.Context{Submission: false})
-	if ok, ev := p.Fn(quiet, nil); ok || ev != nil {
+	if ok, ev := p.Fn(quiet, nil); ok != -1.0 || ev != nil {
 		t.Fatalf("no-fire: (%v, %v), want (false, nil)", ok, ev)
 	}
 	loud := toulmin.NewContext()
 	loud.Set(CtxGate, gate.Context{Submission: true})
 	ok, ev := p.Fn(loud, nil)
-	if !ok || ev != (toulmin.Fact{Where: "w", Expected: "e", Actual: "a"}) {
+	if ok != 1.0 || ev != (toulmin.Fact{Where: "w", Expected: "e", Actual: "a"}) {
 		t.Fatalf("fire: (%v, %+v), want (true, fact w/e/a)", ok, ev)
 	}
 }

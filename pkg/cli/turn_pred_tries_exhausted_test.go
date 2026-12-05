@@ -8,7 +8,7 @@ import (
 
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestPredTriesExhausted pins the exhaustion counter predicate: a missing or mistyped
@@ -16,20 +16,20 @@ import (
 func TestPredTriesExhausted(t *testing.T) {
 	fn := predTriesExhausted().Fn
 	specs := toulmin.Specs{tangeul.ConstSpec{Name: "최대 시도", Value: 3}}
-	if on, _ := fn(toulmin.NewContext(), specs); on {
+	if on, _ := fn(toulmin.NewContext(), specs); on != -1.0 {
 		t.Fatal("triesExhausted(absent) = true, want false")
 	}
 	mistyped := toulmin.NewContext()
 	mistyped.Set(ctxItem, 1)
-	if on, _ := fn(mistyped, specs); on {
+	if on, _ := fn(mistyped, specs); on != -1.0 {
 		t.Fatal("triesExhausted(mistyped) = true, want false")
 	}
 	fresh := newTurnCtx(&quest.Item{Key: "k", State: quest.TODO, Tries: 2}, "t", false)
-	if on, _ := fn(fresh, specs); on {
+	if on, _ := fn(fresh, specs); on != -1.0 {
 		t.Fatal("triesExhausted(Tries=2) = true, want false")
 	}
 	spent := newTurnCtx(&quest.Item{Key: "k", State: quest.TODO, Tries: 3}, "t", false)
-	if on, _ := fn(spent, specs); !on {
+	if on, _ := fn(spent, specs); on != 1.0 {
 		t.Fatal("triesExhausted(Tries=3) = false, want true")
 	}
 }

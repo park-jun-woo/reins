@@ -9,7 +9,7 @@ import (
 
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestRecordInvariantDirect pins recordInvariant's three branches: no verdict passes,

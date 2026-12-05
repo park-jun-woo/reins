@@ -5,7 +5,7 @@ package cli
 
 import (
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // predIsAuto is the turn registry's `구동`.`isAuto` predicate (decision 5): active (자동
@@ -14,8 +14,11 @@ import (
 // flag — the manual/automatic difference reduces to this one rule, not a code branch.
 func predIsAuto() tangeul.Pred {
 	return tangeul.Pred{
-		Fn: func(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
-			return autoOf(ctx), nil
+		Fn: func(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
+			if autoOf(ctx) {
+				return 1.0, nil
+			}
+			return -1.0, nil
 		},
 	}
 }

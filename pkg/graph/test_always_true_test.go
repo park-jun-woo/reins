@@ -6,7 +6,7 @@ package graph
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 func TestAlwaysTrue(t *testing.T) {
@@ -16,7 +16,7 @@ func TestAlwaysTrue(t *testing.T) {
 	}
 	for i, ctx := range cases {
 		ok, ev := alwaysTrue(ctx, nil)
-		if !ok || ev != nil {
+		if ok != 1.0 || ev != nil {
 			t.Fatalf("case %d: got (%v,%v) want (true,nil)", i, ok, ev)
 		}
 	}

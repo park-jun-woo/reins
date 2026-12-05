@@ -5,7 +5,7 @@ package tangeul
 
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // caseVerdict reduces one case's Evaluate results to a quest.Verdict. It collects the

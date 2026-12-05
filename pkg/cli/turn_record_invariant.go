@@ -6,7 +6,7 @@ package cli
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // recordInvariant checks, after a Run, that "CtxVerdict present ⇒ recordAttempt fired

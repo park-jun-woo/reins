@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestEvalWithGate: it evaluates an assembled case with Trace on, and the
@@ -24,10 +24,13 @@ func TestEvalWithGate(t *testing.T) {
   - ` + "`유효`" + ` 는 ` + "`검사`" + `.` + "`probe`" + ` 쓰는 일반 규칙이다
 `
 	reg := NewRegistry()
-	probe := Pred{ID: "probe", Fn: func(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+	probe := Pred{ID: "probe", Fn: func(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
 		v, ok := ctx.Get(CtxGate)
 		gctx, ok2 := v.(gate.Context)
-		return ok && ok2 && gctx.Source == "마커", nil
+		if ok && ok2 && gctx.Source == "마커" {
+			return 1.0, nil
+		}
+		return -1.0, nil
 	}}
 	if err := reg.RegisterPred("검사", "probe", probe); err != nil {
 		t.Fatal(err)

@@ -6,7 +6,7 @@ package tangeul
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestTier0SubCase: the general-role warrant and the no-Needs counter are
@@ -26,7 +26,7 @@ func TestTier0SubCase(t *testing.T) {
   - ` + "`로컬`" + ` 이면 ` + "`유효`" + ` 무효다
   - ` + "`원격`" + ` 이면 ` + "`유효`" + ` 무효다
 `
-	quietFn := func(toulmin.Context, toulmin.Specs) (bool, any) { return false, nil }
+	quietFn := func(toulmin.Context, toulmin.Specs) (float64, any) { return -1.0, nil }
 	reg := NewRegistry()
 	if err := reg.RegisterPred("검사", "local", Pred{ID: "local", Fn: quietFn}); err != nil {
 		t.Fatal(err)

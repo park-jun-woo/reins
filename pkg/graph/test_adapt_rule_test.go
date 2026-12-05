@@ -8,7 +8,7 @@ import (
 
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 func TestAdaptRule(t *testing.T) {
@@ -18,7 +18,7 @@ func TestAdaptRule(t *testing.T) {
 	t.Run("no gctx -> false", func(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ok, ev := fn(ctx, nil)
-		if ok || ev != nil {
+		if ok != -1.0 || ev != nil {
 			t.Fatalf("no gctx: got (%v,%v) want (false,nil)", ok, ev)
 		}
 	})
@@ -27,7 +27,7 @@ func TestAdaptRule(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set(gctxKey, "not-a-context")
 		ok, ev := fn(ctx, nil)
-		if ok || ev != nil {
+		if ok != -1.0 || ev != nil {
 			t.Fatalf("wrong type: got (%v,%v) want (false,nil)", ok, ev)
 		}
 	})
@@ -36,7 +36,7 @@ func TestAdaptRule(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set(gctxKey, gate.Context{Submission: map[string]bool{}})
 		ok, ev := fn(ctx, nil)
-		if ok || ev != nil {
+		if ok != -1.0 || ev != nil {
 			t.Fatalf("no-fire: got (%v,%v) want (false,nil)", ok, ev)
 		}
 	})
@@ -45,7 +45,7 @@ func TestAdaptRule(t *testing.T) {
 		ctx := toulmin.NewContext()
 		ctx.Set(gctxKey, gate.Context{Submission: map[string]bool{"dup": true}})
 		ok, ev := fn(ctx, nil)
-		if !ok {
+		if ok != 1.0 {
 			t.Fatalf("fire: got ok=false want true")
 		}
 		f, isFact := ev.(quest.Fact)

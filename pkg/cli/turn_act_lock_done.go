@@ -6,7 +6,7 @@ package cli
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // actLockDone is the turn registry's `래칫`.`lockDone` action (the defensive DONE lock): it

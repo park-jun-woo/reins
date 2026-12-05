@@ -3,7 +3,7 @@
 
 package graph
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // Graph is a reins convenience builder wrapping a toulmin defeats graph.
 // It holds the underlying *toulmin.Graph (graph math + trace) plus reins-side

@@ -3,9 +3,9 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // PredFunc is a predicate's function signature. It is identical to a toulmin
 // rule function (toRuleFunc-compatible), so it registers directly via
 // g.Rule/Counter/Except. A predicate is a pure judgment with no side effects.
-type PredFunc func(ctx toulmin.Context, specs toulmin.Specs) (bool, any)
+type PredFunc func(ctx toulmin.Context, specs toulmin.Specs) (float64, any)

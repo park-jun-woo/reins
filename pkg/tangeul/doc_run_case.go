@@ -6,7 +6,7 @@ package tangeul
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // RunCase runs a single case in Run mode (for the internal tick driver): a thin

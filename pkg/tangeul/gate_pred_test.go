@@ -9,7 +9,7 @@ import (
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/ground"
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestGatePred: the pred ID is Subject.entryCase; a missing CtxGate and a
@@ -33,12 +33,12 @@ func TestGatePred(t *testing.T) {
 	if p.ID != "하위게이트.케이스" {
 		t.Fatalf("ID = %q, want 하위게이트.케이스", p.ID)
 	}
-	if ok, ev := p.Fn(toulmin.NewContext(), nil); ok || ev != nil {
+	if ok, ev := p.Fn(toulmin.NewContext(), nil); ok != -1.0 || ev != nil {
 		t.Fatalf("missing CtxGate: (%v, %v), want (false, nil)", ok, ev)
 	}
 	bad := toulmin.NewContext()
 	bad.Set(CtxGate, 42)
-	if ok, ev := p.Fn(bad, nil); ok || ev != nil {
+	if ok, ev := p.Fn(bad, nil); ok != -1.0 || ev != nil {
 		t.Fatalf("non-gate.Context: (%v, %v), want (false, nil)", ok, ev)
 	}
 
@@ -46,13 +46,13 @@ func TestGatePred(t *testing.T) {
 	ctx.Set(CtxGate, gate.Context{Item: &quest.Item{Key: "K"}})
 	ok, ev := p.Fn(ctx, nil)
 	v, isV := ev.(quest.Verdict)
-	if !ok || !isV || v.Outcome != quest.OutPass {
+	if ok != 1.0 || !isV || v.Outcome != quest.OutPass {
 		t.Fatalf("evaluate: (%v, %+v), want (true, PASS verdict)", ok, ev)
 	}
 	if memo, has := ctx.Get(CtxVerdict); !has || memo.(quest.Verdict).Outcome != quest.OutPass {
 		t.Fatalf("memo = (%v, %v), want the verdict stored under CtxVerdict", memo, has)
 	}
-	if ok2, ev2 := p.Fn(ctx, nil); !ok2 || ev2.(quest.Verdict).Outcome != quest.OutPass {
+	if ok2, ev2 := p.Fn(ctx, nil); ok2 != 1.0 || ev2.(quest.Verdict).Outcome != quest.OutPass {
 		t.Fatalf("memo hit: (%v, %+v), want the same PASS without re-evaluating", ok2, ev2)
 	}
 
@@ -60,7 +60,7 @@ func TestGatePred(t *testing.T) {
 	ectx := toulmin.NewContext()
 	ectx.Set(CtxGate, gate.Context{})
 	ok, ev = pErr.Fn(ectx, nil)
-	if err, isErr := ev.(error); ok || !isErr || err == nil {
+	if err, isErr := ev.(error); ok != -1.0 || !isErr || err == nil {
 		t.Fatalf("unknown entry case: (%v, %+v), want (false, error)", ok, ev)
 	}
 }

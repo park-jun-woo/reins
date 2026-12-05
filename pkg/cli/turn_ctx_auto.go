@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // autoOf extracts the run mode under ctxAuto as a bool, false (manual) when absent or
 // mistyped. Only the internal tick driver sets it true (see newTurnCtx), so it is the

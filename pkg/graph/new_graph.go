@@ -3,7 +3,7 @@
 
 package graph
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // NewGraph creates an empty reins Graph wrapping a fresh toulmin defeats graph.
 // Add nodes with Warrant/Counter and read the verdict with Evaluate.

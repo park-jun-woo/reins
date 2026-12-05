@@ -10,7 +10,7 @@ import (
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/ground"
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestGateVerdictErrorPaths: an unknown case returns an error; a tier-0
@@ -47,9 +47,9 @@ func TestGateVerdictErrorPaths(t *testing.T) {
 		gctx := gate.Context{Item: &quest.Item{Key: "K"}}
 		return d.GateVerdict(caseName, gctx, ground.NewSnapshot(nil), prov)
 	}
-	boom := func(toulmin.Context, toulmin.Specs) (bool, any) { panic("boom") }
-	fire := func(toulmin.Context, toulmin.Specs) (bool, any) { return true, nil }
-	quiet := func(toulmin.Context, toulmin.Specs) (bool, any) { return false, nil }
+	boom := func(toulmin.Context, toulmin.Specs) (float64, any) { panic("boom") }
+	fire := func(toulmin.Context, toulmin.Specs) (float64, any) { return 1.0, nil }
+	quiet := func(toulmin.Context, toulmin.Specs) (float64, any) { return -1.0, nil }
 	okProv := func(string, gate.Context, *ground.Snapshot) (string, error) { return "본문", nil }
 	fatalProv := func(name string, _ gate.Context, _ *ground.Snapshot) (string, error) {
 		t.Errorf("provider must not run after a tier-0 Fail, got %q", name)

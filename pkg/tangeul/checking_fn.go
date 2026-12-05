@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // checkingFn is the runtime closure for gen/render_checking_wrapper.go: it
 // Evaluates the same-document target case's graph (pure, no side effects) and
@@ -11,11 +11,14 @@ import "github.com/park-jun-woo/toulmin/pkg/toulmin"
 // never fires run/do. It captures the cases map and resolves the target at call
 // time, so forward-referencing a later-declared case is safe.
 func checkingFn(cases map[string]*caseRT, target string) PredFunc {
-	return func(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+	return func(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
 		results, err := cases[target].g.Evaluate(ctx)
 		if err != nil {
-			return false, err
+			return -1.0, err
 		}
-		return CaseActive(results), results
+		if CaseActive(results) {
+			return 1.0, results
+		}
+		return -1.0, results
 	}
 }

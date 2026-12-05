@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // remainingEntry is one violation node that survived into the verdict: it pairs the
 // node's binding metadata (bind — ID/Name/Role) with its toulmin TraceEntry (entry —

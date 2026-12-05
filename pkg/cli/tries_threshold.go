@@ -6,7 +6,7 @@ package cli
 import (
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/park-jun-woo/reins/pkg/tangeul"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // triesThreshold extracts the integer `최대 시도` threshold from a ConstSpec in specs (for

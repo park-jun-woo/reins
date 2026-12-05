@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // strOf reads a string ctx value by key, or ("", false) when absent or mistyped. It is the
 // shared lookup for CtxSystem/CtxPrompt/CtxSubmission.

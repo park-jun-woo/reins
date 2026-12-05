@@ -6,8 +6,8 @@ package tangeul
 import (
 	"testing"
 
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // TestResolveNode: a registered using-predicate, an unaliased checking clause,
@@ -15,7 +15,7 @@ import (
 // checking, a bare counter, and a bare node shadowed by an inline rule fail.
 func TestResolveNode(t *testing.T) {
 	reg := NewRegistry()
-	if err := reg.RegisterPred("센서", "isOn", Pred{Fn: func(toulmin.Context, toulmin.Specs) (bool, any) { return true, nil }}); err != nil {
+	if err := reg.RegisterPred("센서", "isOn", Pred{Fn: func(toulmin.Context, toulmin.Specs) (float64, any) { return 1.0, nil }}); err != nil {
 		t.Fatal(err)
 	}
 	a := &ast.Document{Path: "t.md"}

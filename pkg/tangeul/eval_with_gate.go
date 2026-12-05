@@ -5,7 +5,7 @@ package tangeul
 
 import (
 	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // evalWithGate Evaluates one assembled case (rt) under a toulmin ctx carrying the

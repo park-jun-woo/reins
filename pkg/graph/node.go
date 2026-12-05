@@ -5,7 +5,7 @@ package graph
 
 import (
 	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // Node is a reins-side handle to a node registered in a Graph. It carries the
@@ -22,8 +22,8 @@ type Node struct {
 	level     gate.Level // reins Level meta (Fail/Review); meaningful for counters
 	isWarrant bool
 
-	fn      func(toulmin.Context, toulmin.Specs) (bool, any) // registration fn (for staged rebuild)
-	spec    idSpec                                           // registration idSpec
-	attacks []*Node                                          // nodes this counter attacks (counter→warrant)
-	needs   []string                                         // declared ground deps; non-empty ⇒ tier-1
+	fn      func(toulmin.Context, toulmin.Specs) (float64, any) // registration fn (for staged rebuild)
+	spec    idSpec                                              // registration idSpec
+	attacks []*Node                                             // nodes this counter attacks (counter→warrant)
+	needs   []string                                            // declared ground deps; non-empty ⇒ tier-1
 }

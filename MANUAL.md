@@ -272,6 +272,15 @@ the document surface. Reference consumer: **comail** — `comail/main.go` (go:em
 `Options.Gate`), `comail/gate_registry.go` (8 predicates bound under the `검사` alias),
 `comail/internal/comailquest/provider.go` (the `tangeul.GroundProvider`).
 
+**Breaking changes (v0.4.0).** reins now builds on the toulmin engine module
+`github.com/park-jun-woo/toulmin/go` (import `github.com/park-jun-woo/toulmin/go/pkg/toulmin`) and
+its current rule form `func(toulmin.Context, toulmin.Specs) (float64, any)` — the verdict is in
+[-1, 1], positive means the rule holds (reins predicates return 1 or -1). The legacy
+`(bool, any)` form is gone from reins: `graph.(*Graph).Warrant` takes the float64 form, and
+`tangeul.PredFunc` (hence `tangeul.Pred.Fn`) is now `func(toulmin.Context, toulmin.Specs) (float64, any)`.
+Rewrite a predicate's `return true, ev` as `return 1.0, ev` and `return false, ev` as `return -1.0, ev`.
+`gate.Rule.Check` (`(bool, quest.Fact)`) is unchanged.
+
 **Breaking changes (v0.3.1).** `Render`'s contract narrows to "authoring prompt + verification
 context only" — the standard failure tail is owned by `composeFromLog`, so a `Definition` must not
 reconstruct its own tail from the previous Log entry (doing so double-exposes it on the next/loop

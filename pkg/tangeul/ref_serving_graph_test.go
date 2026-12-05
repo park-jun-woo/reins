@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // refServingGraph builds `서빙 가능` exactly as codegen would emit it: a general
 // rule 추출 완료 attacked by an except 저온, using the same predicates. Distinct

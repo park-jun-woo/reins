@@ -4,8 +4,8 @@
 package tangeul
 
 import (
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // assembleCase is the runtime mirror of gen/render_case.go up to nodes and edges. It

@@ -6,7 +6,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // TestStrOf pins the shared string lookup: an absent key and a mistyped value both

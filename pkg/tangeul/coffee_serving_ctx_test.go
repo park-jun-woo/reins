@@ -3,7 +3,7 @@
 
 package tangeul
 
-import "github.com/park-jun-woo/toulmin/pkg/toulmin"
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
 // coffeeServingCtx builds a fresh Context carrying one (complete, tempLow)
 // truth-table combination, so runtime and reference evaluations never share

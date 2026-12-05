@@ -6,7 +6,7 @@ package graph
 import (
 	"strconv"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // Warrant adds a warrant node (e.g. the tautology PASS warrant) to the graph.
@@ -14,7 +14,7 @@ import (
 // g.tg.Rule(fn).With(unique idSpec) to keep the ruleID distinct, and the Node is
 // recorded and returned. A warrant carries no Level meta — the verdict basis is
 // the counters' Levels.
-func (g *Graph) Warrant(fn func(toulmin.Context, toulmin.Specs) (bool, any)) *Node {
+func (g *Graph) Warrant(fn func(toulmin.Context, toulmin.Specs) (float64, any)) *Node {
 	spec := idSpec{ID: "warrant#" + strconv.Itoa(len(g.nodes))}
 	id := ruleIDFor(fn, spec)
 	tr := g.tg.Rule(fn).With(spec)

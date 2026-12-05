@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 
 // nodeShortName precomputes, at assembly time, the short name of the toulmin ruleID

@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 	"github.com/park-jun-woo/toulmin/pkg/tangl/ast"
-	"github.com/park-jun-woo/toulmin/pkg/toulmin"
 )
 
 // TestRenderWalkthrough: the narrative carries the root-cause line (ID and
