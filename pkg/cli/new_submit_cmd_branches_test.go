@@ -1,5 +1,5 @@
 //ff:func feature=cli type=helper control=sequence level=error
-//ff:what TestNewSubmitCmdBranches — newSubmitCmd를 직접 호출해 submit 서브커맨드의 전 분기 고정: 통과 제출, --key 누락, loader 에러, 미존재 키, 비TODO 상태, --in 파일 부재, 게이트 Prepare 에러.
+//ff:what TestNewSubmitCmdBranches — newSubmitCmd를 직접 호출해 submit 서브커맨드의 전 분기 고정: 통과 제출, --key 누락, loader 에러, 미존재 키, 비TODO 상태, --in 파일 부재, 게이트 Prepare 에러, 게이트 문서 배선(wireGate) 에러.
 
 package cli
 
@@ -94,6 +94,22 @@ func TestNewSubmitCmdBranches(t *testing.T) {
 	t.Run("evaluate error", func(t *testing.T) {
 		if _, err := exec(t, errDef{prepareErr: true}, withTODO(), "good", "--key", "a"); err == nil {
 			t.Fatal("err = nil, want evaluateAndApply (Prepare) error")
+		}
+	})
+
+	t.Run("gate wiring error", func(t *testing.T) {
+		dir := t.TempDir()
+		session := filepath.Join(dir, "session.json")
+		out := filepath.Join(dir, "out.jsonl")
+		gateOpts := &GateOptions{Path: filepath.Join(dir, "missing-gate.md")}
+		cmd := newSubmitCmd(stubDef{}, nil, gateOpts, &session, &out, withTODO())
+		var buf bytes.Buffer
+		cmd.SetOut(&buf)
+		cmd.SetErr(&buf)
+		cmd.SetIn(strings.NewReader("good"))
+		cmd.SetArgs([]string{"--key", "a"})
+		if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "gate: read") {
+			t.Fatalf("err = %v, want the wireGate read error", err)
 		}
 	})
 }

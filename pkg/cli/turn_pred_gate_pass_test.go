@@ -1,5 +1,5 @@
 //ff:func feature=cli type=helper control=sequence level=error
-//ff:what TestPredGatePass — 제출 통과 술어(기존 CtxVerdict 재사용(PASS·FAIL), Prepare 에러→CtxGateErr 적재·불발, 정상→판정 계산·CtxVerdict 메모)를 고정한다.
+//ff:what TestPredGatePass — 제출 통과 술어(기존 CtxVerdict 재사용(PASS·FAIL), Prepare 에러→CtxGateErr 적재·불발, 정상→판정 계산·CtxVerdict 메모(PASS·FAIL 양쪽))를 고정한다.
 
 package cli
 
@@ -48,5 +48,15 @@ func TestPredGatePass(t *testing.T) {
 	}
 	if _, ok := ctx.Get(tangeul.CtxVerdict); !ok {
 		t.Fatal("computed verdict was not memoized under CtxVerdict")
+	}
+
+	badCtx := newTurnCtx(it, "t", false)
+	badCtx.Set(ctxSubmission, "bad")
+	on, ev = rt.predGatePass().Fn(badCtx, nil)
+	if v, ok := ev.(quest.Verdict); on != -1.0 || !ok || v.Outcome != quest.OutFail {
+		t.Fatalf("gatePass(bad submission) = %v/%v, want false/a FAIL verdict", on, ev)
+	}
+	if _, ok := badCtx.Get(tangeul.CtxVerdict); !ok {
+		t.Fatal("computed FAIL verdict was not memoized under CtxVerdict")
 	}
 }

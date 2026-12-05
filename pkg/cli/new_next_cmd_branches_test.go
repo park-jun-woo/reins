@@ -1,11 +1,12 @@
 //ff:func feature=cli type=helper control=sequence level=error
-//ff:what TestNewNextCmdBranches — newNextCmd를 직접 호출해 next 서브커맨드의 전 분기 고정: TODO 렌더 출력, TODO 없음 메시지, loader 에러, def.Render 에러.
+//ff:what TestNewNextCmdBranches — newNextCmd를 직접 호출해 next 서브커맨드의 전 분기 고정: TODO 렌더 출력, TODO 없음 메시지, loader 에러, def.Render 에러, 게이트 문서 배선(wireGate) 에러.
 
 package cli
 
 import (
 	"bytes"
 	"errors"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -69,6 +70,19 @@ func TestNewNextCmdBranches(t *testing.T) {
 		_, err := exec(t, errDef{renderErr: true}, withItems(&quest.Item{Key: "a", State: quest.TODO}))
 		if err == nil {
 			t.Fatal("err = nil, want def.Render error")
+		}
+	})
+
+	t.Run("gate wiring error", func(t *testing.T) {
+		sp, op := "session.json", "out.jsonl"
+		gateOpts := &GateOptions{Path: filepath.Join(t.TempDir(), "missing-gate.md")}
+		cmd := newNextCmd(stubDef{}, nil, gateOpts, &sp, &op, withItems(&quest.Item{Key: "a", State: quest.TODO}))
+		var buf bytes.Buffer
+		cmd.SetOut(&buf)
+		cmd.SetErr(&buf)
+		cmd.SetArgs(nil)
+		if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "gate: read") {
+			t.Fatalf("err = %v, want the wireGate read error", err)
 		}
 	})
 }
