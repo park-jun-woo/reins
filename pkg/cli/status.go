@@ -4,9 +4,6 @@
 package cli
 
 import (
-	"fmt"
-
-	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/spf13/cobra"
 )
 
@@ -20,13 +17,8 @@ func newStatusCmd(load sessionLoader) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			out := cmd.OutOrStdout()
-			prog := s.Progress()
-			for _, st := range []quest.State{quest.TODO, quest.PASS, quest.REVIEW, quest.DONE, quest.SKIPPED, quest.BLOCKED} {
-				fmt.Fprintf(out, "%-8s %d\n", st, prog[st])
-			}
-			fmt.Fprintf(out, "%-8s %d\n", "TOTAL", len(s.Items))
-			return nil
+
+			return printProgress(s, cmd.OutOrStdout())
 		},
 	}
 }

@@ -47,6 +47,25 @@ func main() {
 
 That gives you the full command skeleton — `scan / next / submit / status / export / rules` (and the opt-in `loop`). See [Making a quest](#making-a-quest) below for the gate, and [SKILL.md](SKILL.md) for the complete walkthrough.
 
+## Yongol CLI
+
+A consuming project can inherit the [quest application](yongol/cli) by setting
+`extends: ../../reins/yongol` in its `yongol/manifest.yaml` for sibling checkouts.
+Use an OpenCLI controller, English TANGO and a disabled frontend.
+The template supplies `scan`, `next`, `submit`, `status`, `export`, `rules` and `loop`.
+The consumer's binary name determines the default `<binary>-results.jsonl`.
+
+- Implement the abstract case `제출 통과` in `yongol/cli/services/quest/`. Both
+  [Submit](yongol/cli/services/quest/Submit.md) and [Loop](yongol/cli/services/quest/Loop.md)
+  judge it against `ctx["gate"]`.
+- Register `Bind` and `Verdict` in the consumer's `pkg/domain` registry `Funcs`.
+  `Bind` returns `def` (`gate.Definition`) and `opts` (`*cli.LoopOptions`).
+  `Verdict` receives `gate` and the existing judgment `result`, then outputs a
+  `quest.Verdict` named `verdict`. A PASS must agree with the case.
+- The [host](pkg/cli/funcs.go) loads sessions and exposes pending attempts as
+  a stream. Each retry receives a new attempt. The loop counts terminal items
+  toward `--max-items`. Generation outages leave the item pending.
+
 ## Core model
 
 - **Ratchet** — a one-way state machine. Once PASS, it is irreversible; remaining work decreases monotonically

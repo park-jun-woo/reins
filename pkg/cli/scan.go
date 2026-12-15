@@ -4,8 +4,6 @@
 package cli
 
 import (
-	"fmt"
-
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/spf13/cobra"
 )
@@ -26,29 +24,7 @@ func newScanCmd(def gate.Definition, sessionPath *string, load sessionLoader) *c
 			if err != nil {
 				return err
 			}
-			existing := make(map[string]bool, len(s.Items))
-			for _, it := range s.Items {
-				existing[it.Key] = true
-			}
-			added, skipped := 0, 0
-			for _, it := range items {
-				if existing[it.Key] {
-					skipped++
-					continue
-				}
-				existing[it.Key] = true
-				s.Items = append(s.Items, it)
-				added++
-			}
-			if err := s.Save(*sessionPath); err != nil {
-				return err
-			}
-			if skipped > 0 {
-				fmt.Fprintf(cmd.OutOrStdout(), "seeded %d item(s) (skipped %d duplicate(s)); %d total\n", added, skipped, len(s.Items))
-			} else {
-				fmt.Fprintf(cmd.OutOrStdout(), "seeded %d item(s); %d total\n", added, len(s.Items))
-			}
-			return nil
+			return saveSeed(s, items, *sessionPath, cmd.OutOrStdout())
 		},
 	}
 }

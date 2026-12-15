@@ -4,8 +4,6 @@
 package cli
 
 import (
-	"fmt"
-
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/spf13/cobra"
 )
@@ -16,11 +14,7 @@ func newRulesCmd(def gate.Definition) *cobra.Command {
 		Use:   "rules",
 		Short: "print the gate's rule catalog (auto rulebook)",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			out := cmd.OutOrStdout()
-			for _, m := range gate.Catalog(def.Rules()) {
-				fmt.Fprintf(out, "%-6s %-24s %s\n", m.Level, m.ID, m.Desc)
-			}
-			return nil
+			return printCatalog(def, cmd.OutOrStdout())
 		},
 	}
 }
