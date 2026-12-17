@@ -1,5 +1,5 @@
 //ff:type feature=gate type=model
-//ff:what 퀘스트 도메인 계약(4메서드). Seed(입력→초기 TODO), Render(세션+아이템→작성 프롬프트+검증 컨텍스트; read-only), Prepare(세션+아이템+제출+실행모드(auto)→Context; short≠nil이면 게이트 단락; s.Meta 읽기·갱신 가능), Rules(위반-규칙 카탈로그). auto는 이 판정을 구동한 실행 모드(true=내부 틱/loop 자동, false=수동 next/submit) — 턴 ctx의 ctxAuto에서 파생하며 세션에 영속되지 않는다(compose는 Log-단독). 이 인터페이스만 구현하면 reins가 래칫·명령·집계·export를 공급한다.
+//ff:what 퀘스트 소비자가 제공하는 측정과 프롬프트 계약.
 
 package gate
 
@@ -25,7 +25,7 @@ type Definition interface {
 	// per-host robots cache); `submit` Saves after Prepare, so those Meta writes
 	// persist. auto is the run mode that drove this judgment — true when the
 	// internal tick driver (the `loop` command) generated the submission, false for
-	// a manual next/submit. It is derived from the turn ctx's ctxAuto and is NOT
+	// a manual next/submit. It is per invocation and is not
 	// session state (compose stays Log-only); a Definition whose Prepare-time side
 	// effects differ between generated and manually authored submissions (e.g.
 	// writing a generated artifact to disk only under loop) branches on it. The old

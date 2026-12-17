@@ -1,5 +1,5 @@
 //ff:func feature=cli type=helper control=sequence
-//ff:what printSubmit이 Verdict.Feedback이 있으면 그 공략집을 들여써 출력하고 Facts 루프는 건너뛰는지(Feedback 우선) 검증한다.
+//ff:what renderVerdict이 Verdict.Feedback이 있으면 그 공략집을 들여써 출력하고 Facts 루프는 건너뛰는지(Feedback 우선) 검증한다.
 
 package cli
 
@@ -21,7 +21,7 @@ func TestPrintSubmitFeedbackPreferred(t *testing.T) {
 		Facts:    []quest.Fact{{Rule: "should-not-print", Where: "x"}},
 		Feedback: "FAIL. root cause = email-format (remaining active FAIL, upstream).\n  → to flip the verdict, clear email-format.\n",
 	}
-	printSubmit(&buf, "c", it, v)
+	renderVerdict(&buf, "c", it, v)
 	got := buf.String()
 	if !strings.Contains(got, "c -> FAIL (state TODO)") {
 		t.Fatalf("verdict line = %q", got)

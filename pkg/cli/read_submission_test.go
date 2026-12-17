@@ -1,21 +1,19 @@
 //ff:func feature=cli type=helper control=iteration dimension=1
-//ff:what readSubmission이 ""·"-" 경로에서 cmd.InOrStdin으로 읽는지 검증한다.
+//ff:what - 만 표준입력을 소비한다.
 
 package cli
 
 import (
+	"strings"
 	"testing"
 )
 
-// TestReadSubmissionStdin: an empty or "-" path reads from cmd.InOrStdin.
 func TestReadSubmissionStdin(t *testing.T) {
-	for _, path := range []string{"", "-"} {
-		got, err := readSubmission(newReadCmd("from stdin"), path)
-		if err != nil {
-			t.Fatalf("readSubmission(%q): %v", path, err)
-		}
-		if string(got) != "from stdin" {
-			t.Fatalf("readSubmission(%q) = %q, want stdin content", path, got)
-		}
+	input := strings.NewReader("from stdin")
+	if got, err := readSubmission(input, ""); err != nil || len(got) != 0 {
+		t.Fatalf("omitted input: %q %v", got, err)
+	}
+	if got, err := readSubmission(input, "-"); err != nil || string(got) != "from stdin" {
+		t.Fatalf("stdin: %q %v", got, err)
 	}
 }

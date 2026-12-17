@@ -5,7 +5,6 @@ package cli
 
 import (
 	"fmt"
-	"io"
 	"os"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
@@ -37,12 +36,7 @@ func FindSubmission(ctx toulmin.Context, b toulmin.Backing) error {
 	if it.State != quest.TODO {
 		return fmt.Errorf("item %s is %s, not TODO", key, it.State)
 	}
-	var raw []byte
-	if path == "" || path == "-" {
-		raw, err = io.ReadAll(os.Stdin)
-	} else {
-		raw, err = os.ReadFile(path)
-	}
+	raw, err := readSubmission(os.Stdin, path)
 	if err != nil {
 		return err
 	}

@@ -4,14 +4,14 @@
 package cli
 
 // defaultMaxGenFails is the loop circuit-breaker fallback: this many consecutive
-// generation failures / judgment misses on one item aborts the loop (item left TODO).
+// generation failures on one item aborts the loop (item left TODO).
 // Generation errors no longer consume a try (decision 2), so this breaker — not
 // MaxTries — provides the termination guarantee for a persistent operational outage.
 // LoopOptions.MaxGenFails overrides it; 0 falls back here.
 const defaultMaxGenFails = 3
 
 // maxGenFailsOf resolves the loop circuit-breaker limit: opts.MaxGenFails when positive,
-// otherwise defaultMaxGenFails (3). The consecutive generation-failure / judgment-miss
+// otherwise defaultMaxGenFails (3). The consecutive generation-failure
 // counter aborts the loop once it reaches this. A nil opts is handled safely as the default.
 func maxGenFailsOf(opts *LoopOptions) int {
 	if opts != nil && opts.MaxGenFails > 0 {

@@ -33,7 +33,7 @@ type LoopOptions struct {
 	// the consumer leaves out stay on the cheap primary.
 	EscalateOn []string
 	// MaxGenFails is the loop circuit-breaker limit (decision 2): this many
-	// consecutive generation failures or judgment-miss outages on one item aborts the
+	// consecutive generation failures on one item aborts the
 	// loop with an error, leaving the item TODO. 0 ⇒ the default (3). Since generation
 	// errors no longer consume a try, this breaker — not MaxTries — is the termination
 	// guarantee for a persistent operational outage.

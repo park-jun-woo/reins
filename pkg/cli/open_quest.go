@@ -1,5 +1,5 @@
 //ff:func feature=cli type=helper control=sequence
-//ff:what OpenQuest — binds a consumer to a session without starting the legacy document interpreter.
+//ff:what OpenQuest — binds a consumer to a session.
 
 package cli
 
@@ -8,7 +8,7 @@ import (
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
-// OpenQuest binds a consumer to a session without starting the legacy document interpreter.
+// OpenQuest binds a consumer to a session.
 func OpenQuest(ctx toulmin.Context, b toulmin.Backing) error {
 	rt, err := toulmin.Arg[*turnRuntime](ctx, b, "store")
 	if err != nil {

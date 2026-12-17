@@ -10,7 +10,7 @@ import (
 
 // TestReadSubmissionMissingFile: a nonexistent path surfaces the read error.
 func TestReadSubmissionMissingFile(t *testing.T) {
-	if _, err := readSubmission(newReadCmd(""), filepath.Join(t.TempDir(), "absent.txt")); err == nil {
+	if _, err := readSubmission(nil, filepath.Join(t.TempDir(), "absent.txt")); err == nil {
 		t.Fatal("readSubmission missing file: want error, got nil")
 	}
 }

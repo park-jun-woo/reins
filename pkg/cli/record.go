@@ -6,7 +6,6 @@ package cli
 import (
 	"fmt"
 	"os"
-	"time"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
@@ -23,7 +22,7 @@ func Record(ctx toulmin.Context, b toulmin.Backing) error {
 		return fmt.Errorf("item %s: expected a pending, judged attempt", a.item.Key)
 	}
 	w := a.run
-	if err = applyVerdictAt(w.s, a.item, *a.verdict, time.Now().UTC().Format(time.RFC3339), quest.MaxTries, w.outPath, w.sessionPath); err != nil {
+	if err = applyVerdict(w.s, a.item, *a.verdict, w.outPath, w.sessionPath); err != nil {
 		return err
 	}
 	a.recorded = true

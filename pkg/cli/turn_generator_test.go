@@ -30,7 +30,7 @@ func TestTurnGenerator(t *testing.T) {
 		{Try: 1, Outcome: string(quest.OutFail), RootCause: "not-bad"},
 	}}
 
-	rt, _, _ := newTurnRT(t, stubDef{}, nil, []*quest.Item{{Key: "a", State: quest.TODO}}, primary)
+	rt := &turnRuntime{backend: primary}
 	if got := name(t, rt.generator(escalated)); got != "primary" {
 		t.Fatalf("nil opts picked %q, want primary", got)
 	}

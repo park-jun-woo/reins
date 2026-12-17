@@ -29,7 +29,7 @@ func TestNoteEscalation(t *testing.T) {
 		return out.String()
 	}
 
-	rt, _, _ := newTurnRT(t, stubDef{}, nil, []*quest.Item{{Key: "a", State: quest.TODO}}, nil)
+	rt := &turnRuntime{}
 	if got := notice(t, rt, transition); got != "" {
 		t.Fatalf("nil opts printed %q, want silence", got)
 	}

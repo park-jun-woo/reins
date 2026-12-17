@@ -10,7 +10,8 @@ import (
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
 )
 
-// Turns exposes a cancellable stream of attempts, rereading item state after each yield.
+const defaultLoopModel = "ollama:gemma4:e4b"
+
 func Turns(ctx toulmin.Context, b toulmin.Backing) error {
 	w, err := toulmin.Arg[*workflow](ctx, b, "quest")
 	if err != nil {

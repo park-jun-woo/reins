@@ -15,7 +15,7 @@ import (
 // nil cause yields the plain abort error.
 func TestBreakerCount(t *testing.T) {
 	it := &quest.Item{Key: "k", State: quest.TODO}
-	rt, _, _ := newTurnRT(t, stubDef{}, &LoopOptions{MaxGenFails: 2}, []*quest.Item{it}, nil)
+	rt := &turnRuntime{opts: &LoopOptions{MaxGenFails: 2}}
 	consec := 0
 	if err := rt.breakerCount(it, "generation failure", nil, &consec); err != nil || consec != 1 {
 		t.Fatalf("breakerCount(below) = %v consec=%d, want nil/1", err, consec)

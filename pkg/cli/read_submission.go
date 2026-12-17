@@ -1,20 +1,26 @@
 //ff:func feature=cli type=helper control=sequence level=error
-//ff:what 제출물 raw 바이트를 읽는다. path가 ""이거나 "-"면 stdin(cmd.InOrStdin)에서, 그 외엔 파일 경로에서 읽는다.
+//ff:what 수동 제출은 파일 경로를 보존하고 명시적인 - 만 표준입력에서 읽는다.
 
 package cli
 
 import (
 	"io"
 	"os"
-
-	"github.com/spf13/cobra"
 )
 
-// readSubmission reads the raw submission from a file path, or from stdin when path
-// is "-" (or empty).
-func readSubmission(cmd *cobra.Command, path string) ([]byte, error) {
-	if path == "" || path == "-" {
-		return io.ReadAll(cmd.InOrStdin())
+func readSubmission(reader io.Reader, path string) ([]byte, error) {
+	switch path {
+	case "":
+		return []byte{}, nil
+	case "-":
+		return io.ReadAll(reader)
 	}
-	return os.ReadFile(path)
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if info.IsDir() {
+		return nil, &os.PathError{Op: "submit", Path: path, Err: os.ErrInvalid}
+	}
+	return []byte(path), nil
 }
