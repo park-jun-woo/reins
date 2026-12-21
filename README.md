@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/reins.webp" alt="reins — AI generation is probabilistic; a machine gate locks PASS via a one-way ratchet, and verified progress accumulates" width="100%">
+  <img src="docs/reins.webp" alt="reins — 확률적으로 생성한 결과를 기계가 검증하고 PASS로 확정해 진척을 쌓아 간다" width="100%">
 </p>
 
 # reins
@@ -8,32 +8,30 @@
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/reins)](https://skills.sh/park-jun-woo/reins)
 
-**A quest-CLI development framework** (Go). reins — it moves the authority to judge completion from the AI to a machine gate.
-*"Generation is probabilistic, verification is deterministic."* (A reusable implementation of the [how-make-quest](https://www.parkjunwoo.com/tech/how-make-quest.md) methodology.)
+**Go로 작성한 퀘스트 CLI 개발 프레임워크**다. 완료 판정 권한을 기계에 맡긴다.
+*“생성은 확률적이고 검증은 결정적이다.”* [how-make-quest](https://www.parkjunwoo.com/tech/how-make-quest.md) 방법론을 재사용할 수 있게 구현했다.
 
-On multi-step tasks, AI agents *judge their own completion* and quit early. reins hands the completion verdict
-to a deterministic **gate**, so even an unreliable generator yields trustworthy completion. Agents are
-disposable; progress accumulates.
+여러 단계에 걸친 업무에서 AI가 스스로 완료를 판정하면 일찍 끝내기 쉽다. reins는 결정적으로 작동하는 **게이트**에 완료 판정을 맡긴다. 생성 결과가 불안정해도 완료 판정을 신뢰할 수 있으며 에이전트를 교체해도 진행 상황은 쌓인다.
 
-> **For the detailed API and patterns, see [MANUAL.md](MANUAL.md)** (Manual for AI Agents). This document is an overview.
+> 아래는 개요다. 상세 API와 패턴은 **[에이전트용 설명서](MANUAL.md)**를 참고한다.
 
-## Quick start
+## 빠른 시작
 
-**1. Install the skill** so your coding agent knows how to build a reins quest (recommended):
+**1. 스킬 설치(권장)** 코딩 에이전트에 퀘스트 작성법을 제공한다.
 
 ```bash
 npx skills add park-jun-woo/reins
 ```
 
-**2. Ask your agent** — Claude Code, Codex, etc. — to build a quest. For example:
+**2. 에이전트에 작성 요청** Claude Code나 Codex에 다음처럼 요청한다.
 
 ```
 /reins-quest Build a quest that summarizes Common Crawl news by the 5W1H principle (who/what/when/where/why/how)
 ```
 
-The agent reads [SKILL.md](SKILL.md) and scaffolds the `gate.Definition` for you.
+에이전트가 [SKILL.md](SKILL.md)를 읽고 `gate.Definition`의 뼈대를 만든다.
 
-**3. Or build it by hand** — add the library, then implement the 4-method `gate.Definition` and wire one line of `main`:
+**3. 직접 작성** 라이브러리를 추가하고 `gate.Definition`의 메서드 4개를 구현한 다음 `main`에 한 줄로 연결한다.
 
 ```bash
 go get github.com/park-jun-woo/reins@latest
@@ -45,49 +43,40 @@ func main() {
 }
 ```
 
-That gives you the full command skeleton — `scan / next / submit / status / export / rules` (and the opt-in `loop`). See [Making a quest](#making-a-quest) below for the gate, and [SKILL.md](SKILL.md) for the complete walkthrough.
+`scan / next / submit / status / export / rules`와 선택 명령 `loop`를 사용할 수 있다. 게이트 구성은 [퀘스트 만들기](#퀘스트-만들기), 전체 절차는 [SKILL.md](SKILL.md)를 참고한다.
 
-## Core model
+## 핵심 원리
 
-- **Ratchet** — a one-way state machine. Once PASS, it is irreversible; remaining work decreases monotonically
-  (`remaining(t+1) ≤ remaining(t)`).
-- **Gate = a catalog of rules** — a set of violation-detection rules. Each rule fires (true) when it finds a problem
-  and carries a fact (`Fact`). Severity is a **level** (Fail/Review) — a level, not a weight, so a single
-  decisive violation means FAIL. `Evaluate` aggregates the fired rules by level into PASS/REVIEW/FAIL.
-- **Authority asymmetry** — the PASS lock belongs to the **machine only**. L1 machine (deterministic, sole PASS
-  authority) / L2 AI (skeptic, REVIEW only) / L3 human (the residual).
-- **Fact feedback** — a FAIL is not an opinion but a location, expectation, and actual value (`Fact`). It turns the
-  model's sycophancy into *convergence*.
+- **래칫**은 한 방향으로만 움직이는 상태 기계다. PASS를 되돌릴 수 없어 남은 작업량이 늘지 않는다(`remaining(t+1) ≤ remaining(t)`).
+- **게이트**는 위반 탐지 규칙의 모음이다. 문제를 찾으면 규칙은 true와 사실(`Fact`)을 전달한다. `Evaluate`는 등급(Fail/Review)에 따라 PASS/REVIEW/FAIL을 결정한다. Fail이 하나라도 있으면 FAIL이다.
+- **권한 분리** L1 기계만 PASS를 확정한다. L2 AI는 REVIEW만 요청하고 L3 사람이 남은 판단을 맡는다.
+- **사실 기반 피드백** FAIL의 위치와 기대값, 실제 값을 `Fact`로 알려 모델이 피드백에 맞춰 수렴하게 한다.
 
-## Two gate backends
+## 게이트 구현 두 가지
 
-| Backend | When | What |
+| 구현 | 용도 | 동작 |
 |---|---|---|
-| **Level aggregation** (`pkg/gate`) | Independent rules, simple gates | A `Rule` catalog + `Evaluate`. any Fail→FAIL, else Review→REVIEW, else PASS |
-| **Defeat graph** (`pkg/graph`) | Inter-rule priority, root-cause feedback | A toulmin h-Categoriser backend. A tautology PASS warrant + violation Counters + **`Supersedes`** priority. Hand-written guards evaporate into declarative edges. With zero edges it is equivalent to level aggregation |
+| **등급 집계**(`pkg/gate`) | 독립 규칙과 단순 게이트 | `Rule` 목록을 `Evaluate`로 집계한다. Fail이 있으면 FAIL, 그다음 Review가 있으면 REVIEW, 나머지는 PASS다. |
+| **반박 그래프**(`pkg/graph`) | 규칙 우선순위와 원인 피드백 | toulmin h-Categoriser에서 항상 참인 PASS 근거에 위반 규칙을 반박으로 연결하고 `Supersedes`로 우선순위를 선언한다. 간선이 없으면 등급 집계와 같다. |
 
-The defeat graph turns on when a `Definition` implements `gate.Evaluator` (opt-in). Side effects (HTTP/DNS) are
-isolated via `pkg/ground` primitives + **staged evaluation** — when a cheap check fails, the network fetch never
-happens. Graph evaluation produces a **walkthrough** straight to the agent (`Verdict.Feedback`: "why you lost +
-what to change to win").
+`Definition`이 `gate.Evaluator`를 구현하면 그래프를 사용한다. `pkg/ground`와 단계별 평가로 HTTP와 DNS 작업을 분리한다. 비용이 낮은 검사에서 실패하면 네트워크에 접근하지 않는다. `Verdict.Feedback`으로 실패 이유와 수정 방법을 전달한다.
 
-> toulmin is coupled only to `pkg/graph`/`pkg/ground`, and one-way (toulmin does not know about reins). `pkg/gate`
-> and `pkg/cli` are toulmin-free, so a consumer that does not use the graph never links toulmin.
+> `pkg/graph`와 `pkg/ground`만 toulmin에 의존한다. toulmin은 reins를 참조하지 않는다. `pkg/gate`와 `pkg/cli`에서 그래프를 쓰지 않으면 toulmin을 링크하지 않는다.
 
-## Architecture (`pkg/`)
+## 구성 (`pkg/`)
 
-| Package | Role | Depends on |
+| 패키지 | 역할 | 의존성 |
 |---|---|---|
-| `pkg/textmatch` | Body-containment verifier — `Normalize`(NFC)·`Contains`·`MissingTokens`. Hallucination-block primitive | x/text |
-| `pkg/temporal` | Time-spec normalization — a structured `Spec` (calendar/components/offset) → Gregorian ISO | (pure) |
-| `pkg/quest` | Ratchet core — `State`·`Item`·`Verdict`/`Fact`·`Apply`·`Session`·`Export` | (pure) |
-| `pkg/gate` | Gate contract — `Definition`·`Rule`·`Context`·`Evaluate`(level aggregation)·`Evaluator`(graph hook) | quest |
-| `pkg/graph` | Defeat-graph backend — `Graph`·`Warrant`·`Counter`·`Attacks`·`Supersedes`·`EvaluateStaged` | gate, quest, toulmin |
-| `pkg/ground` | Network ground primitives — `HTTPBody`·`MXResolves` (injectable `Resolver`, per-request snapshot) | (pure net) |
-| `pkg/llm` | LLM call adapters — ollama/xai/gemini (HTTP) + claude/grok/codex/geminicli (CLI subprocess). **Generation (L0) only; nothing to do with judging/ratchet** (authority asymmetry). Auto-sized num_ctx, env-only keys (HTTP) or delegated CLI login (subprocess) | net/http, os/exec |
-| `pkg/cli` | Cobra scaffold — `NewQuestCmd` → scan/next/submit/status/export/rules (+ opt-in `loop`) | cobra, quest, gate, llm |
+| `pkg/textmatch` | `Normalize`(NFC)·`Contains`·`MissingTokens`로 본문 포함 여부를 검사해 환각 방지 | x/text |
+| `pkg/temporal` | 달력, 구성 요소, 오프셋을 담은 `Spec`을 그레고리력 ISO로 정규화 | 없음 |
+| `pkg/quest` | 래칫 핵심 `State`·`Item`·`Verdict`/`Fact`·`Apply`·`Session`·`Export` | 없음 |
+| `pkg/gate` | 게이트 계약 `Definition`·`Rule`·`Context`·`Evaluate`(등급 집계)·`Evaluator`(그래프 연결) | quest |
+| `pkg/graph` | 반박 그래프 `Graph`·`Warrant`·`Counter`·`Attacks`·`Supersedes`·`EvaluateStaged` | gate, quest, toulmin |
+| `pkg/ground` | 요청별 스냅숏과 `Resolver` 주입을 지원하는 `HTTPBody`·`MXResolves` | net |
+| `pkg/llm` | 생성(L0) 전용 어댑터. ollama/xai/gemini는 HTTP와 환경 변수 키, claude/grok/codex/geminicli는 CLI 로그인 사용. num_ctx 자동 조절 | net/http, os/exec |
+| `pkg/cli` | Cobra의 `NewQuestCmd`로 scan/next/submit/status/export/rules와 선택 명령 `loop` 구성 | cobra, quest, gate, llm |
 
-## Command skeleton (the how-make-quest canon)
+## how-make-quest의 표준 명령
 
 ```
 scan    Seed N quests from input + initialize Progress (for streaming sources the consumer adds a run variant)
@@ -99,11 +88,9 @@ rules   Print the gate's rule catalog (auto-rulebook — audit the list of chees
 loop    (opt-in) the automatic repeat of submit — the LLM generates, the gate judges and locks (below)
 ```
 
-## Unattended drive — the `loop` command (opt-in)
+## 선택 기능 `loop`로 무인 실행
 
-The flow where an external agent runs `next`→`submit` by hand is closed into **a loop where, inside the CLI, an LLM
-generates and the gate judges**. Opt in with `cli.Options{Loop: &cli.LoopOptions{…}}` and the `loop` command is
-attached (when unset it is not attached — fully backward compatible).
+외부 에이전트가 `next`와 `submit`을 반복하는 과정을 CLI에 맡긴다. LLM이 생성하고 게이트가 판정한다. `cli.Options{Loop: &cli.LoopOptions{…}}`를 지정해야 명령이 추가되므로 기존 동작은 유지된다.
 
 ```
 for each remaining TODO:
@@ -113,26 +100,19 @@ for each remaining TODO:
   on FAIL, feed the feedback (identical to submit's output) back and retry (<MaxTries); otherwise lock → next
 ```
 
-- **Authority asymmetry preserved** — the LLM is merely the generator (L0). **The PASS lock still belongs to the
-  gate (machine) only.** On exceeding MaxTries it locks DONE → the loop terminates monotonically.
-- **Per-root-cause system coaching** — via `Verdict.RootCause` (exposed deterministically by both the flat and
-  graph backends), rule-specific instructions for the rule just missed are fed back.
-- **Backends** — HTTP: `--model ollama:gemma4:e4b` (default) / `xai:…` / `gemini:…` (local ollama needs no key;
-  num_ctx auto-sized from prompt length). CLI subprocess: `claude:…` / `grok:…` / `codex:…` / `geminicli:…` — single-shot
-  L0 generators over the CLI's own login (no API key); opt into session continuity with `REINS_<NAME>_SESSION=continue`.
-- **HTTP options** — tune output limit / temperature / reasoning per backend, e.g. `--model ollama:qwen3:8b?max_output_tokens=8192&think=false`
-  (raise `max_output_tokens` so reasoning models aren't truncated; ollama grows `num_ctx` to match). Zero values keep the prior
-  defaults (2048 / temp 0), so backward-compatible; an unknown key for a backend is a loud error, not a silent cap.
+- LLM은 생성(L0)만 맡고 게이트만 PASS를 확정한다. MaxTries를 넘기면 DONE으로 확정해 반복을 끝낸다.
+- 두 구현 모두 `Verdict.RootCause`에 실패 원인을 기록한다. 해당 규칙에 맞춘 지시를 다음 실행에 전달한다.
+- HTTP는 `--model ollama:gemma4:e4b`(기본), `xai:…`, `gemini:…`를 지원한다. 로컬 ollama는 키가 필요 없으며 프롬프트 길이로 num_ctx를 조절한다. `claude:…`, `grok:…`, `codex:…`, `geminicli:…`는 CLI 로그인으로 한 번씩 생성한다. 세션 유지에는 `REINS_<NAME>_SESSION=continue`를 설정한다.
+- HTTP에서는 `--model ollama:qwen3:8b?max_output_tokens=8192&think=false`처럼 출력 한도, 온도, 추론을 지정한다. 추론이 잘리면 `max_output_tokens`를 높인다. ollama의 `num_ctx`도 함께 늘어난다. 0은 기존 기본값(2048, 온도 0)을 유지하며 알 수 없는 키는 오류다.
 
 ```bash
 ccnews run --max-warcs 1                 # seed (streaming ingestion)
 ccnews loop --model ollama:gemma4:e4b    # gemma4 generates the remaining TODOs → gate judges
 ```
 
-## Making a quest
+## 퀘스트 만들기
 
-Implement just the 4 methods of `gate.Definition` and reins supplies the ratchet, command skeleton, aggregation,
-and export:
+`gate.Definition`의 메서드 4개만 구현하면 reins가 래칫, 명령 구성, 집계와 내보내기를 제공한다.
 
 ```go
 type Definition interface {
@@ -159,34 +139,26 @@ var whoAnchorPresent = gate.Rule{
 }
 ```
 
-When you need inter-rule priority, root-cause feedback, or network verification, use the graph backend
-(`pkg/graph` + `gate.Evaluator` + `pkg/ground`) — see [MANUAL.md](MANUAL.md).
+규칙 우선순위, 원인 피드백, 네트워크 검증이 필요하면 그래프(`pkg/graph`, `gate.Evaluator`, `pkg/ground`)를 사용한다. [설명서](MANUAL.md)를 참고한다.
 
-## Status
+## 구현 현황
 
-v1 build complete — 8 packages pass `go build`/`go test`, `filefunc validate` 0/0, `tsma` 0 TODO (all functions
-covered), gofmt clean. Implemented through level aggregation + the defeat-graph backend (toulmin) + ground/staged
-evaluation + **the `loop` unattended generate-verify loop (`pkg/llm`, ollama/xai/gemini)**.
+v1의 8개 패키지가 `go build`와 `go test`를 통과했다. `filefunc validate` 0/0, `tsma` TODO 0건(모든 함수 포함), gofmt 검사 통과. 등급 집계, toulmin 반박 그래프, 근거 수집과 단계별 평가, `loop` 무인 생성·검증(`pkg/llm`, ollama/xai/gemini)을 구현했다.
 
-**The first real consumer `comail` (email collection) runs end-to-end on top of reins' graph gate** — scan/next/
-submit/status/export, graph verdicts, Supersedes, walkthrough feedback, real-network staged evaluation, ratchet
-locking. (Design: `plans/reins/Phase007-toulmin-gate.md`)
+첫 적용 사례인 이메일 수집 도구 `comail`에서 scan/next/submit/status/export, 그래프 판정, Supersedes, 피드백, 실제 네트워크 단계별 평가, 래칫 확정까지 실행했다. 설계는 `plans/reins/Phase007-toulmin-gate.md`에 있다.
 
-## Repository layout
+## 저장소 구성
 
-- `pkg/` — the framework Go module (`github.com/park-jun-woo/reins`)
-- `MANUAL.md` — the detailed manual for AI agents
-- `plans/reins/` — design documents (Phase001–006 v1 scaffold, Phase007 toulmin graph backend, Phase008 payload rehydration, Phase009 the loop (formerly agent) command·`pkg/llm`)
-- `plans/ccnews/`·`plans/comail/` — instance designs + reins-porting Phases
-- `comail/`, `ccnews/` — quest instances as separate modules (their own go.mod). They import reins and implement
-  only the domain (`comail` is ported to the graph gate; `ccnews` is mid-port in design)
+- `pkg/` 프레임워크 Go 모듈(`github.com/park-jun-woo/reins`)
+- `MANUAL.md` AI 에이전트용 상세 설명서
+- `plans/reins/` 설계 문서. Phase001–006은 v1 기본 구성, Phase007은 toulmin 그래프, Phase008은 페이로드 복원, Phase009는 loop(이전 이름 agent) 명령과 `pkg/llm`을 다룬다.
+- `plans/ccnews/`·`plans/comail/` 적용 사례별 설계 및 이식 단계
+- `comail/`과 `ccnews/`는 독립 go.mod가 있는 모듈이다. reins를 가져와 도메인만 구현한다. comail은 그래프로 이식했고 ccnews는 이식 설계 중이다.
 
-## Conventions
+## 설계 원칙
 
-- State the deterministic gate explicitly — verdicts from input alone, the PASS lock by machine only.
-- Rules are violation detectors, severity is a level — continuous weighting is reserved for the graph's *real
-  contests* (L2 consensus).
-- Cheese defense first — for every answer to "how would I cheat this gate?", one rule (auditable via the
-  auto-catalog).
-- Side effects via ground, rules stay pure — the network is owned by reins ground primitives, isolated by staging.
-- No N=1 abstractions — a new abstraction is frozen only after a second consumer (`ccnews`) validates it.
+- 입력만으로 판정하는 게이트를 명시하고 기계에만 PASS 권한을 부여한다.
+- 규칙은 위반을 탐지하고 등급으로 심각도를 표시한다. 연속 가중치는 실제 경합(L2 합의)에만 사용한다.
+- 게이트를 속일 방법마다 방어 규칙 하나를 두고 자동 목록으로 감사한다.
+- 네트워크는 근거 수집 단계에 격리하고 규칙은 순수하게 유지한다.
+- 두 번째 적용 사례(`ccnews`)로 검증한 뒤 추상화를 확정한다.
