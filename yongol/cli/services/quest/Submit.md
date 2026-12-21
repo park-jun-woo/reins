@@ -5,6 +5,15 @@
 - `ratchet` 는 `reins/pkg/cli` 에서 참조한다
 - `domain` 는 `consumer/pkg/domain` 에서 참조한다
 
+- `비교` 는 `tangostd/expression` 에서 참조한다
+
+## tango:규칙
+- `시도 한도 도달` 은 {value: 맥락["turn"]["TryNumber"], target: 맥락["turn"]["TryLimit"]} 을 기준으로 하는 `비교`.`IsAtLeast` 쓰는 규칙이다
+
+## tango:사안
+- `마지막 시도` 의 경우에
+  1. `시도 한도 도달` 은 일반 규칙이다
+
 ## tango:업무
 - `Submit` 를 한다면
   1. {session: 맥락["query"]["session"], out: 맥락["query"]["out"]} 로 `ratchet`.`Load` 해서 {store: 맥락["store"]} 에 쓴다
@@ -16,4 +25,5 @@
     1. `제출 통과` 면 {turn: 맥락["turn"]} 로 `ratchet`.`Approve` 한다
     2. {gate: 맥락["gate"], result: 판정["제출 통과"]} 로 `domain`.`Verdict` 해서 {verdict: 맥락["verdict"]} 에 쓴다
     3. {turn: 맥락["turn"], verdict: 맥락["verdict"]} 로 `ratchet`.`Resolve` 한다
-  7. {turn: 맥락["turn"]} 로 `ratchet`.`Record` 한다
+  7. `마지막 시도` 면 {turn: {attempt: 맥락["turn"], final: true}} 로 `ratchet`.`Record` 한다
+  8. `마지막 시도` 가 아니면 {turn: {attempt: 맥락["turn"], final: false}} 로 `ratchet`.`Record` 한다

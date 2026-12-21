@@ -12,7 +12,7 @@ import (
 
 // RecordOutage persists a failed generation without charging a judged attempt.
 func RecordOutage(ctx toulmin.Context, b toulmin.Backing) error {
-	a, err := toulmin.Arg[*attempt](ctx, b, "turn")
+	a, final, err := recordDecision(ctx, b)
 	if err != nil {
 		return err
 	}
@@ -27,5 +27,12 @@ func RecordOutage(ctx toulmin.Context, b toulmin.Backing) error {
 	}
 	a.recorded = true
 	renderVerdict(os.Stdout, a.item.Key, a.item, v)
-	return w.breakerCount(a.item, "generation failure", a.generationErr, &w.outages)
+	if final == nil {
+		return w.breakerCount(a.item, "generation failure", a.generationErr, &w.outages)
+	}
+	w.outages++
+	if *final {
+		return fmt.Errorf("item %s: %d consecutive generation failure(es) — aborting loop as an operational outage (item left TODO): %w", a.item.Key, w.outages, a.generationErr)
+	}
+	return nil
 }

@@ -7,11 +7,21 @@
 - `expression` 는 `tangostd/expression` 에서 참조한다
 
 ## tango:규칙
-- `generation error` 는 {value: 맥락["failed"]} 을 기준으로 하는 `expression`.`IsTrue` 쓰는 규칙이다
+- `생성 실패` 는 {value: 맥락["failed"]} 을 기준으로 하는 `expression`.`IsTrue` 쓰는 규칙이다
+
+- `생성 실패 누적` 은 {value: 맥락["turn"]["FailureNumber"], target: 맥락["turn"]["FailureLimit"]} 을 기준으로 하는 `expression`.`IsAtLeast` 쓰는 규칙이다
+- `생성 성공` 은 {value: 맥락["failed"]} 을 기준으로 하는 `expression`.`IsNotTrue` 쓰는 규칙이다
 
 ## tango:사안
-- `generation failed` 의 경우에
-  1. `generation error` 는 일반 규칙이다
+- `연속 장애 중단` 의 경우에
+  1. `생성 실패 누적` 은 일반 규칙이다
+  2. `생성 성공` 은 예외 규칙이다
+  3. `생성 성공` 이면 `생성 실패 누적` 무효다
+
+- `생성 재시도` 의 경우에
+  1. `생성 실패` 는 일반 규칙이다
+  2. `생성 실패 누적` 은 예외 규칙이다
+  3. `생성 실패 누적` 이면 `생성 실패` 무효다
 
 ## tango:업무
 - `Loop` 를 한다면
@@ -22,12 +32,14 @@
   5. 맥락["turns"] 의 각 `turn` 에 대하여
     1. {turn: 맥락["turn"]} 로 `ratchet`.`Compose` 해서 {system: 맥락["system"], prompt: 맥락["prompt"]} 에 쓴다
     2. {turn: 맥락["turn"], system: 맥락["system"], prompt: 맥락["prompt"]} 로 `ratchet`.`Complete` 해서 {submissions: 맥락["submissions"], failed: 맥락["failed"]} 에 쓴다
-    3. `generation failed` 면 {turn: 맥락["turn"]} 로 `ratchet`.`RecordOutage` 한다
-    4. 맥락["submissions"] 의 각 `raw` 에 대하여
+    3. `연속 장애 중단` 이면 {turn: {attempt: 맥락["turn"], final: true}} 로 `ratchet`.`RecordOutage` 한다
+    4. `생성 재시도` 면 {turn: {attempt: 맥락["turn"], final: false}} 로 `ratchet`.`RecordOutage` 한다
+    5. 맥락["submissions"] 의 각 `raw` 에 대하여
       1. {turn: 맥락["turn"], raw: 맥락["raw"]} 로 `ratchet`.`Prepare` 해서 {gates: 맥락["gates"]} 에 쓴다
       2. 맥락["gates"] 의 각 `gate` 에 대하여
         1. `제출 통과` 면 {turn: 맥락["turn"]} 로 `ratchet`.`Approve` 한다
         2. {gate: 맥락["gate"], result: 판정["제출 통과"]} 로 `domain`.`Verdict` 해서 {verdict: 맥락["verdict"]} 에 쓴다
         3. {turn: 맥락["turn"], verdict: 맥락["verdict"]} 로 `ratchet`.`Resolve` 한다
-      3. {turn: 맥락["turn"]} 로 `ratchet`.`Record` 한다
+      3. `마지막 시도` 면 {turn: {attempt: 맥락["turn"], final: true}} 로 `ratchet`.`Record` 한다
+      4. `마지막 시도` 가 아니면 {turn: {attempt: 맥락["turn"], final: false}} 로 `ratchet`.`Record` 한다
   6. {quest: 맥락["quest"]} 로 `ratchet`.`LoopSummary` 한다

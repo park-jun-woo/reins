@@ -5,7 +5,9 @@ package cli
 
 import (
 	"fmt"
+	"math"
 	"os"
+	"time"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/toulminhq/toulmin/go/pkg/toulmin"
@@ -13,7 +15,7 @@ import (
 
 // Record records exactly one judged attempt and exports terminal results.
 func Record(ctx toulmin.Context, b toulmin.Backing) error {
-	a, err := toulmin.Arg[*attempt](ctx, b, "turn")
+	a, final, err := recordDecision(ctx, b)
 	if err != nil {
 		return err
 	}
@@ -22,7 +24,18 @@ func Record(ctx toulmin.Context, b toulmin.Backing) error {
 		return fmt.Errorf("item %s: expected a pending, judged attempt", a.item.Key)
 	}
 	w := a.run
-	if err = applyVerdict(w.s, a.item, *a.verdict, w.outPath, w.sessionPath); err != nil {
+	if final == nil {
+		err = applyVerdict(w.s, a.item, *a.verdict, w.outPath, w.sessionPath)
+	} else {
+		// ApplyN is a shared persistence primitive. Only a failed attempt
+		// consumes a try. The MD case determines whether it is the last one.
+		limit := math.MaxInt
+		if *final {
+			limit = a.item.Tries + 1
+		}
+		err = applyVerdictAt(w.s, a.item, *a.verdict, time.Now().UTC().Format(time.RFC3339), limit, w.outPath, w.sessionPath)
+	}
+	if err != nil {
 		return err
 	}
 	a.recorded = true

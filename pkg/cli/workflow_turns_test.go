@@ -68,3 +68,37 @@ func TestWorkflowTurns(t *testing.T) {
 		t.Fatalf("unexpected session: %+v", saved.Items)
 	}
 }
+
+func TestPolicyAttempts(t *testing.T) {
+	dir := t.TempDir()
+	s := quest.New()
+	it := &quest.Item{Key: "one", State: quest.TODO}
+	s.Items = []*quest.Item{it}
+	w := &workflow{turnRuntime: &turnRuntime{s: s, sessionPath: dir + "/session.json", outPath: dir + "/results.jsonl"}}
+	ctx := toulmin.NewContext()
+	input := func(a *attempt, final bool) toulmin.Backing {
+		ctx.Set("turn", a)
+		return toulmin.Backing{toulmin.InSpec{Name: "turn", Value: map[string]any{"attempt": toulmin.CtxRef{Path: []string{"turn"}}, "final": final}}}
+	}
+	for i := 1; i <= 2; i++ {
+		a := newAttempt(w, it)
+		a.generationErr = errors.New("offline")
+		if a.FailureNumber != i {
+			t.Fatal(a.FailureNumber)
+		}
+		err := RecordOutage(ctx, input(a, i == 2))
+		if (i == 1 && err != nil) || (i == 2 && !errors.Is(err, a.generationErr)) || it.Tries != 0 || it.State != quest.TODO {
+			t.Fatalf("outage %d: %v %+v", i, err, it)
+		}
+	}
+	for i := 1; i <= 2; i++ {
+		a := newAttempt(w, it)
+		a.verdict = &quest.Verdict{Outcome: quest.OutFail}
+		if err := Record(ctx, input(a, i == 2)); err != nil {
+			t.Fatal(err)
+		}
+		if it.Tries != i || (i == 2) != (it.State == quest.DONE) || w.outages != 0 {
+			t.Fatalf("try %d: %+v", i, it)
+		}
+	}
+}

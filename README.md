@@ -21,7 +21,7 @@ disposable; progress accumulates.
 
 A consuming project can inherit the [quest application](yongol/cli) by setting
 `extends: ../../reins/yongol` in its `yongol/manifest.yaml` for sibling checkouts.
-Use an OpenCLI controller, English TANGO and a disabled frontend.
+Use an OpenCLI controller, Korean TANGO and a disabled frontend.
 The template supplies `scan`, `next`, `submit`, `status`, `export`, `rules` and `loop`.
 The consumer's binary name determines the default `<binary>-results.jsonl`.
 

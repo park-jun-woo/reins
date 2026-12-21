@@ -15,7 +15,7 @@ func (w *workflow) advance(it *quest.Item, yield func(any) error) error {
 		quest.LockDone(it, time.Now().UTC().Format(time.RFC3339))
 		return w.s.Save(w.sessionPath)
 	}
-	a := &attempt{run: w, item: it}
+	a := newAttempt(w, it)
 	if err := yield(a); err != nil {
 		return err
 	}

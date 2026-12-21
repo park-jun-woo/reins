@@ -43,5 +43,5 @@ func FindSubmission(ctx toulmin.Context, b toulmin.Backing) error {
 	if err = b.Set(ctx, "raw", raw); err != nil {
 		return err
 	}
-	return b.Set(ctx, "turn", &attempt{run: w, item: it})
+	return b.Set(ctx, "turn", newAttempt(w, it))
 }
