@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // RecordOutage persists a failed generation without charging a judged attempt.
-func RecordOutage(ctx toulmin.Context, b toulmin.Backing) error {
+func RecordOutage(ctx tangine.Context, b tangine.Backing) error {
 	a, final, err := recordDecision(ctx, b)
 	if err != nil {
 		return err

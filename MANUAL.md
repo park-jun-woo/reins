@@ -15,7 +15,7 @@
 
 A consuming project can inherit the [quest application](yongol/cli) by setting
 `extends: ../../reins/yongol` in its `yongol/manifest.yaml` for sibling checkouts.
-Use an OpenCLI controller, English TANGO and a disabled frontend.
+Use an OpenCLI controller, English TANGDOWN and a disabled frontend.
 The template supplies `scan`, `next`, `submit`, `status`, `export`, `rules` and `loop`.
 The consumer's binary name determines the default `<binary>-results.jsonl`.
 
@@ -97,7 +97,7 @@ type Level int  // LevelFail | LevelReview
 type LoopOptions struct {
     DefaultModel string            // "" ⇒ "ollama:gemma4:e4b"
     System       string            // global generation system prompt
-    RuleSystem   map[string]string // toulmin rule ID → extra system coaching when that rule was the FAIL root cause
+    RuleSystem   map[string]string // tangine rule ID → extra system coaching when that rule was the FAIL root cause
     LLM          llm.Backend       // injected backend (tests); when set, --model is ignored
     Escalate     llm.Backend       // stronger fallback; used once a FAIL RootCause hits EscalateOn (Log-derived latch)
     EscalateOn   []string          // FAIL RootCause IDs that promote an item to Escalate ("" ⇒ never)

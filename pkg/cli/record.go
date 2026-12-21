@@ -10,11 +10,11 @@ import (
 	"time"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // Record records exactly one judged attempt and exports terminal results.
-func Record(ctx toulmin.Context, b toulmin.Backing) error {
+func Record(ctx tangine.Context, b tangine.Backing) error {
 	a, final, err := recordDecision(ctx, b)
 	if err != nil {
 		return err

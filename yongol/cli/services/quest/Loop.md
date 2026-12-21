@@ -1,18 +1,18 @@
-## tango:주제
+## tangdown:주제
 - 이 문서는 `quest` 의 `Loop` 이다
 
-## tango:참조
+## tangdown:참조
 - `ratchet` 는 `reins/pkg/cli` 에서 참조한다
 - `domain` 는 `consumer/pkg/domain` 에서 참조한다
-- `expression` 는 `tangostd/expression` 에서 참조한다
+- `expression` 는 `tangstd/expression` 에서 참조한다
 
-## tango:규칙
+## tangdown:규칙
 - `생성 실패` 는 {value: 맥락["failed"]} 을 기준으로 하는 `expression`.`IsTrue` 쓰는 규칙이다
 
 - `생성 실패 누적` 은 {value: 맥락["turn"]["FailureNumber"], target: 맥락["turn"]["FailureLimit"]} 을 기준으로 하는 `expression`.`IsAtLeast` 쓰는 규칙이다
 - `생성 성공` 은 {value: 맥락["failed"]} 을 기준으로 하는 `expression`.`IsNotTrue` 쓰는 규칙이다
 
-## tango:사안
+## tangdown:사안
 - `연속 장애 중단` 의 경우에
   1. `생성 실패 누적` 은 일반 규칙이다
   2. `생성 성공` 은 예외 규칙이다
@@ -23,7 +23,7 @@
   2. `생성 실패 누적` 은 예외 규칙이다
   3. `생성 실패 누적` 이면 `생성 실패` 무효다
 
-## tango:업무
+## tangdown:업무
 - `Loop` 를 한다면
   1. {session: 맥락["query"]["session"], out: 맥락["query"]["out"]} 로 `ratchet`.`Load` 해서 {store: 맥락["store"]} 에 쓴다
   2. `domain`.`Bind` 해서 {def: 맥락["def"], opts: 맥락["opts"]} 에 쓴다

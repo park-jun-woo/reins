@@ -1,12 +1,12 @@
 //ff:type feature=cli type=registry
-//ff:what Reins quest actions callable from Yongol/TANGO services.
+//ff:what Reins quest actions callable from Yongol/TANGDOWN services.
 
 package cli
 
-import "github.com/toulminhq/toulmin/go/pkg/toulmin"
+import "github.com/tangine/tangine/go/pkg/tangine"
 
-// Funcs exposes the quest host to TANGO.
-var Funcs = toulmin.Registry{
+// Funcs exposes the quest host to TANGDOWN.
+var Funcs = tangine.Registry{
 	"Approve": {Fn: Approve, Usage: `
 in:
   turn: any

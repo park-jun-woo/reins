@@ -1,5 +1,5 @@
 //ff:func feature=cli type=helper control=sequence
-//ff:what Resolve — checks the reported outcome against the TANGO case before persistence.
+//ff:what Resolve — checks the reported outcome against the TANGDOWN case before persistence.
 
 package cli
 
@@ -7,16 +7,16 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
-// Resolve checks the reported outcome against the TANGO case before persistence.
-func Resolve(ctx toulmin.Context, b toulmin.Backing) error {
-	a, err := toulmin.Arg[*attempt](ctx, b, "turn")
+// Resolve checks the reported outcome against the TANGDOWN case before persistence.
+func Resolve(ctx tangine.Context, b tangine.Backing) error {
+	a, err := tangine.Arg[*attempt](ctx, b, "turn")
 	if err != nil {
 		return err
 	}
-	v, err := toulmin.Arg[quest.Verdict](ctx, b, "verdict")
+	v, err := tangine.Arg[quest.Verdict](ctx, b, "verdict")
 	if err != nil {
 		return err
 	}

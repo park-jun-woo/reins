@@ -4,20 +4,20 @@
 package cli
 
 import (
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // Complete requests a model completion and separates generation outages from submissions.
-func Complete(ctx toulmin.Context, b toulmin.Backing) error {
-	a, err := toulmin.Arg[*attempt](ctx, b, "turn")
+func Complete(ctx tangine.Context, b tangine.Backing) error {
+	a, err := tangine.Arg[*attempt](ctx, b, "turn")
 	if err != nil {
 		return err
 	}
-	system, err := toulmin.Arg[string](ctx, b, "system")
+	system, err := tangine.Arg[string](ctx, b, "system")
 	if err != nil {
 		return err
 	}
-	prompt, err := toulmin.Arg[string](ctx, b, "prompt")
+	prompt, err := tangine.Arg[string](ctx, b, "prompt")
 	if err != nil {
 		return err
 	}

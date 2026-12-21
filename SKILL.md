@@ -1,6 +1,6 @@
 ---
 name: reins-quest
-description: Build a Yongol quest CLI with shared reins workflows and a consumer-defined TANGO submission case.
+description: Build a Yongol quest CLI with shared reins workflows and a consumer-defined TANGDOWN submission case.
 license: MIT
 metadata:
   author: park-jun-woo

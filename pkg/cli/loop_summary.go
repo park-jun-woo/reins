@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // LoopSummary reports the number of items that became terminal.
-func LoopSummary(ctx toulmin.Context, b toulmin.Backing) error {
-	w, err := toulmin.Arg[*workflow](ctx, b, "quest")
+func LoopSummary(ctx tangine.Context, b tangine.Backing) error {
+	w, err := tangine.Arg[*workflow](ctx, b, "quest")
 	if err != nil {
 		return err
 	}

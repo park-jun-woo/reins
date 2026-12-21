@@ -6,11 +6,11 @@ package cli
 import (
 	"fmt"
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 type attempt struct {
-	// TANGO reads the prospective counters before the save operation.
+	// TANGDOWN reads the prospective counters before the save operation.
 	TryNumber, TryLimit         int
 	FailureNumber, FailureLimit int
 
@@ -29,8 +29,8 @@ func newAttempt(w *workflow, it *quest.Item) *attempt {
 
 // The shared workflow supplies the decision alongside the attempt. A direct
 // caller passing the original attempt still gets the original default limits.
-func recordDecision(ctx toulmin.Context, b toulmin.Backing) (*attempt, *bool, error) {
-	v, err := toulmin.Arg[any](ctx, b, "turn")
+func recordDecision(ctx tangine.Context, b tangine.Backing) (*attempt, *bool, error) {
+	v, err := tangine.Arg[any](ctx, b, "turn")
 	if err != nil {
 		return nil, nil, err
 	}

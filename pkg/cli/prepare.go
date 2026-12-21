@@ -8,16 +8,16 @@ import (
 
 	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // Prepare measures one submission, supplying a gate input unless preparation ended it.
-func Prepare(ctx toulmin.Context, b toulmin.Backing) error {
-	a, err := toulmin.Arg[*attempt](ctx, b, "turn")
+func Prepare(ctx tangine.Context, b tangine.Backing) error {
+	a, err := tangine.Arg[*attempt](ctx, b, "turn")
 	if err != nil {
 		return err
 	}
-	raw, err := toulmin.Arg[[]byte](ctx, b, "raw")
+	raw, err := tangine.Arg[[]byte](ctx, b, "raw")
 	if err != nil {
 		return err
 	}

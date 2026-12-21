@@ -17,7 +17,7 @@
 
 ## 용골 CLI
 
-같은 상위 폴더에 reins와 이를 사용하는 프로젝트를 둔다. 프로젝트의 `yongol/manifest.yaml`에 `extends: ../../reins/yongol`을 지정해 [퀘스트 앱](yongol/cli)을 상속한다. OpenCLI와 한국어 TANGO를 선택하고 프런트엔드는 비활성화한다.
+같은 상위 폴더에 reins와 이를 사용하는 프로젝트를 둔다. 프로젝트의 `yongol/manifest.yaml`에 `extends: ../../reins/yongol`을 지정해 [퀘스트 앱](yongol/cli)을 상속한다. OpenCLI와 한국어 TANGDOWN을 선택하고 프런트엔드는 비활성화한다.
 
 - `yongol/cli/services/quest/`에서 추상 사안 `제출 통과`를 구현한다. [Submit](yongol/cli/services/quest/Submit.md)과 [Loop](yongol/cli/services/quest/Loop.md)가 모두 `맥락["gate"]`를 근거로 이 사안을 평가한다.
 - `yongol/cli/custom/pkg/domain`의 `Funcs`에 `Bind`와 `Verdict`를 등록한다. `Bind`는 `def`(gate.Definition)와 `opts`(*cli.LoopOptions)를 반환한다. `Verdict`는 `gate`와 판정 결과 `result`를 받아 `verdict`(quest.Verdict)를 만든다. PASS는 사안의 판정과 일치해야 한다.

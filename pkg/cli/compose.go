@@ -6,12 +6,12 @@ package cli
 import (
 	"os"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // Compose assembles the system and user prompts from the latest judged attempt.
-func Compose(ctx toulmin.Context, b toulmin.Backing) error {
-	a, err := toulmin.Arg[*attempt](ctx, b, "turn")
+func Compose(ctx tangine.Context, b tangine.Backing) error {
+	a, err := tangine.Arg[*attempt](ctx, b, "turn")
 	if err != nil {
 		return err
 	}

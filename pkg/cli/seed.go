@@ -7,16 +7,16 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // Seed adds only new keys from the domain-specific source.
-func Seed(ctx toulmin.Context, b toulmin.Backing) error {
-	w, err := toulmin.Arg[*workflow](ctx, b, "quest")
+func Seed(ctx tangine.Context, b tangine.Backing) error {
+	w, err := tangine.Arg[*workflow](ctx, b, "quest")
 	if err != nil {
 		return err
 	}
-	inputs, err := toulmin.OptArg[[]any](ctx, b, "inputs")
+	inputs, err := tangine.OptArg[[]any](ctx, b, "inputs")
 	if err != nil {
 		return err
 	}

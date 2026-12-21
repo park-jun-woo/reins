@@ -1,6 +1,6 @@
 // Package quest is reins' irreversible-progress core: the one-way ratchet state
 // machine, session persistence, progress tally, verdict application, and terminal
-// export. It is pure (no Cobra, no toulmin, no domain types) — "the agent is
+// export. It is pure (no Cobra, no tangine, no domain types) — "the agent is
 // disposable, progress accumulates": once an item reaches a terminal state it never
 // reopens, so remaining(t+1) <= remaining(t).
 //

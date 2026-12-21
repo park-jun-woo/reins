@@ -14,7 +14,7 @@ type LoopOptions struct {
 	DefaultModel string
 	// System is the global system prompt.
 	System string
-	// RuleSystem maps a toulmin rule ID (verdict.RootCause) to extra system
+	// RuleSystem maps a tangine rule ID (verdict.RootCause) to extra system
 	// guidance appended when the previous attempt FAILed on that rule.
 	RuleSystem map[string]string
 	// LLM, when non-nil, is used as the backend and --model is ignored (for tests

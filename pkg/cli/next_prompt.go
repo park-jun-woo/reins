@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // NextPrompt renders a read-only prompt with prior-failure feedback.
-func NextPrompt(ctx toulmin.Context, b toulmin.Backing) error {
-	w, err := toulmin.Arg[*workflow](ctx, b, "quest")
+func NextPrompt(ctx tangine.Context, b tangine.Backing) error {
+	w, err := tangine.Arg[*workflow](ctx, b, "quest")
 	if err != nil {
 		return err
 	}

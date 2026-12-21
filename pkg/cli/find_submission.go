@@ -8,20 +8,20 @@ import (
 	"os"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 // FindSubmission loads a manual submission for one still-open item.
-func FindSubmission(ctx toulmin.Context, b toulmin.Backing) error {
-	w, err := toulmin.Arg[*workflow](ctx, b, "quest")
+func FindSubmission(ctx tangine.Context, b tangine.Backing) error {
+	w, err := tangine.Arg[*workflow](ctx, b, "quest")
 	if err != nil {
 		return err
 	}
-	key, err := toulmin.Arg[string](ctx, b, "key")
+	key, err := tangine.Arg[string](ctx, b, "key")
 	if err != nil {
 		return err
 	}
-	path, err := toulmin.OptArg[string](ctx, b, "in")
+	path, err := tangine.OptArg[string](ctx, b, "in")
 	if err != nil {
 		return err
 	}

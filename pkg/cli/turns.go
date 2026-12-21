@@ -7,21 +7,21 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/llm"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 const defaultLoopModel = "ollama:gemma4:e4b"
 
-func Turns(ctx toulmin.Context, b toulmin.Backing) error {
-	w, err := toulmin.Arg[*workflow](ctx, b, "quest")
+func Turns(ctx tangine.Context, b tangine.Backing) error {
+	w, err := tangine.Arg[*workflow](ctx, b, "quest")
 	if err != nil {
 		return err
 	}
-	limit, err := toulmin.OptArg[int64](ctx, b, "limit")
+	limit, err := tangine.OptArg[int64](ctx, b, "limit")
 	if err != nil {
 		return err
 	}
-	model, err := toulmin.OptArg[string](ctx, b, "model")
+	model, err := tangine.OptArg[string](ctx, b, "model")
 	if err != nil {
 		return err
 	}

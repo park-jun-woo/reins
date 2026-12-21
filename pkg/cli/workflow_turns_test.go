@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/reins/pkg/quest"
-	"github.com/toulminhq/toulmin/go/pkg/toulmin"
+	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 func TestWorkflowTurns(t *testing.T) {
@@ -30,14 +30,14 @@ func TestWorkflowTurns(t *testing.T) {
 		if a.item != s.Items[0] || a.approved || a.verdict != nil || a.recorded || n > 2 {
 			t.Fatalf("unexpected attempt %d: %+v", n, a)
 		}
-		c := toulmin.NewContext()
-		b := toulmin.Backing{toulmin.InSpec{Name: "turn", Value: a}}
-		pass := append(b, toulmin.InSpec{Name: "verdict", Value: quest.Verdict{Outcome: quest.OutPass}})
+		c := tangine.NewContext()
+		b := tangine.Backing{tangine.InSpec{Name: "turn", Value: a}}
+		pass := append(b, tangine.InSpec{Name: "verdict", Value: quest.Verdict{Outcome: quest.OutPass}})
 		if err := Resolve(c, pass); err == nil {
 			t.Fatal("PASS accepted without gate approval")
 		}
 		if n == 1 {
-			fail := append(b, toulmin.InSpec{Name: "verdict", Value: quest.Verdict{Outcome: quest.OutFail}})
+			fail := append(b, tangine.InSpec{Name: "verdict", Value: quest.Verdict{Outcome: quest.OutFail}})
 			if err := Resolve(c, fail); err != nil {
 				return err
 			}
@@ -75,10 +75,10 @@ func TestPolicyAttempts(t *testing.T) {
 	it := &quest.Item{Key: "one", State: quest.TODO}
 	s.Items = []*quest.Item{it}
 	w := &workflow{turnRuntime: &turnRuntime{s: s, sessionPath: dir + "/session.json", outPath: dir + "/results.jsonl"}}
-	ctx := toulmin.NewContext()
-	input := func(a *attempt, final bool) toulmin.Backing {
+	ctx := tangine.NewContext()
+	input := func(a *attempt, final bool) tangine.Backing {
 		ctx.Set("turn", a)
-		return toulmin.Backing{toulmin.InSpec{Name: "turn", Value: map[string]any{"attempt": toulmin.CtxRef{Path: []string{"turn"}}, "final": final}}}
+		return tangine.Backing{tangine.InSpec{Name: "turn", Value: map[string]any{"attempt": tangine.CtxRef{Path: []string{"turn"}}, "final": final}}}
 	}
 	for i := 1; i <= 2; i++ {
 		a := newAttempt(w, it)
