@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/reins.webp" alt="reins — AI generation is probabilistic; a machine gate locks PASS via a one-way ratchet, and verified progress accumulates" width="100%">
+  <img src="docs/reins.webp" alt="reins — 확률적으로 생성한 결과를 기계가 검증하고 PASS로 확정해 진척을 쌓아 간다" width="100%">
 </p>
 
 # reins
@@ -8,37 +8,24 @@
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/reins)](https://skills.sh/park-jun-woo/reins)
 
-**A quest-CLI development framework** (Go). reins — it moves the authority to judge completion from the AI to a machine gate.
-*"Generation is probabilistic, verification is deterministic."* (A reusable implementation of the [how-make-quest](https://www.parkjunwoo.com/tech/how-make-quest.md) methodology.)
+**Go로 작성한 퀘스트 CLI 개발 프레임워크**다. 완료 판정 권한을 기계에 맡긴다.
+*“생성은 확률적이고 검증은 결정적이다.”* [how-make-quest](https://www.parkjunwoo.com/tech/how-make-quest.md) 방법론을 재사용할 수 있게 구현했다.
 
-On multi-step tasks, AI agents *judge their own completion* and quit early. reins hands the completion verdict
-to a deterministic **gate**, so even an unreliable generator yields trustworthy completion. Agents are
-disposable; progress accumulates.
+여러 단계에 걸친 업무에서 AI가 스스로 완료를 판정하면 일찍 끝내기 쉽다. reins는 결정적으로 작동하는 **게이트**에 완료 판정을 맡긴다. 생성 결과가 불안정해도 완료 판정을 신뢰할 수 있으며 에이전트를 교체해도 진행 상황은 쌓인다.
 
-> **For the detailed API and patterns, see [MANUAL.md](MANUAL.md)** (Manual for AI Agents). This document is an overview.
+> 아래는 개요다. 상세 API와 패턴은 **[에이전트용 설명서](MANUAL.md)**를 참고한다.
 
-## Yongol CLI
+## 용골 CLI
 
-A consuming project can inherit the [quest application](yongol/cli) by setting
-`extends: ../../reins/yongol` in its `yongol/manifest.yaml` for sibling checkouts.
-Use an OpenCLI controller, Korean TANGO and a disabled frontend.
-The template supplies `scan`, `next`, `submit`, `status`, `export`, `rules` and `loop`.
-The consumer's binary name determines the default `<binary>-results.jsonl`.
+같은 상위 폴더에 reins와 이를 사용하는 프로젝트를 둔다. 프로젝트의 `yongol/manifest.yaml`에 `extends: ../../reins/yongol`을 지정해 [퀘스트 앱](yongol/cli)을 상속한다. OpenCLI와 한국어 TANGO를 선택하고 프런트엔드는 비활성화한다.
 
-- Implement the abstract case `제출 통과` in `yongol/cli/services/quest/`. Both
-  [Submit](yongol/cli/services/quest/Submit.md) and [Loop](yongol/cli/services/quest/Loop.md)
-  judge it against `ctx["gate"]`.
-- Register `Bind` and `Verdict` in the consumer's `pkg/domain` registry `Funcs`.
-  `Bind` returns `def` (`gate.Definition`) and `opts` (`*cli.LoopOptions`).
-  `Verdict` receives `gate` and the existing judgment `result`, then outputs a
-  `quest.Verdict` named `verdict`. A PASS must agree with the case.
-- The [host](pkg/cli/funcs.go) loads sessions and exposes pending attempts as
-  a stream. Each retry receives a new attempt. The loop counts terminal items
-  toward `--max-items`. Generation outages leave the item pending.
+- `yongol/cli/services/quest/`에서 추상 사안 `제출 통과`를 구현한다. [Submit](yongol/cli/services/quest/Submit.md)과 [Loop](yongol/cli/services/quest/Loop.md)가 모두 `맥락["gate"]`를 근거로 이 사안을 평가한다.
+- `yongol/cli/custom/pkg/domain`의 `Funcs`에 `Bind`와 `Verdict`를 등록한다. `Bind`는 `def`(gate.Definition)와 `opts`(*cli.LoopOptions)를 반환한다. `Verdict`는 `gate`와 판정 결과 `result`를 받아 `verdict`(quest.Verdict)를 만든다. PASS는 사안의 판정과 일치해야 한다.
+- [호스트](pkg/cli/funcs.go)는 세션을 읽고 대기 중인 시도를 스트림으로 제공한다. 재시도마다 새 시도가 생긴다. `--max-items`는 처리가 끝난 항목을 세며 생성 장애가 발생한 항목은 대기 상태로 남는다.
 
-## Generate a consumer CLI
+## CLI 생성
 
-From the consumer checkout, with Go 1.27.4+, yongl and the sibling repositories available, run the following commands. Replace tsma with the consumer name. Generation replaces the artifacts directory.
+Go 1.27.5 이상과 `yongl`을 준비한다. 추상 사안을 구현한 프로젝트의 루트에서 실행한다. 아래에서 tsma는 실제 명령 이름으로 바꾼다. 생성 시 artifacts 디렉터리가 교체된다.
 
 ```sh
 yongl check yongol
@@ -46,25 +33,22 @@ yongl gen yongol artifacts
 (cd artifacts/backend && GOWORK=off go install ./cmd/tsma)
 ```
 
-The shared template has an abstract case. Generate it through the consumer manifest so the case has a concrete implementation.
+## 명령
 
-## Commands
-
-| Command | Purpose |
+| 명령 | 기능 |
 |---|---|
-| scan [inputs...] | Add items by unique key |
-| next | Render the next TODO and its previous feedback |
-| submit --key KEY [--in FILE] | Judge one submission from a file or stdin |
-| status | Print state counts |
-| export | Emit terminal items once |
-| rules | Show the consumer's rule catalog |
-| loop [--model MODEL] [--max-items N] | Process pending items and retry failed attempts |
+| scan [inputs...] | 고유 키로 항목 추가 |
+| next | 다음 TODO와 이전 피드백 표시 |
+| submit --key KEY [--in FILE] | 파일이나 표준 입력으로 받은 제출물 판정 |
+| status | 상태별 건수 표시 |
+| export | 처리가 끝난 항목을 한 번씩 내보내기 |
+| rules | 프로젝트 규칙 목록 표시 |
+| loop [--model MODEL] [--max-items N] | 대기 항목 처리 및 실패 시 재시도 |
 
-Use --session and --out to isolate runs. The defaults are session.json and the binary name followed by -results.jsonl.
-A named --in passes the file path to Prepare. An explicit dash reads stdin. An omitted value uses the OpenCLI default. Automatic attempts pass generated content.
+`--session`과 `--out`으로 실행별 파일을 분리한다. 기본값은 `session.json`과 `<명령 이름>-results.jsonl`이다. `--in`에 경로를 지정하면 Prepare에 전달하고, `-`를 지정하면 표준 입력을 읽는다. 생략하면 OpenCLI 기본값을 따른다. 자동 시도에서는 생성한 내용을 전달한다.
 
-## Implementation
+## 구현과 검증
 
-The shared OpenCLI definition lives in yongol/cli/api. TANGO documents in yongol/cli/services/quest define each workflow. The Go host in pkg/cli exposes operations for these documents. pkg/quest implements session persistence, item transitions and export. pkg/gate defines the measurement contract. pkg/llm handles model calls.
+공통 명령은 `yongol/cli/api`, 업무는 `yongol/cli/services/quest`에 정의한다. `pkg/cli`는 업무 호출을 연결하고 `pkg/quest`는 세션 저장과 상태 전이, 내보내기를 담당한다. `pkg/gate`는 측정 계약을 정의하고 `pkg/llm`은 모델을 호출한다.
 
-Run `go test ./...` here and generate both consumer CLIs to check the shared contract.
+저장소 루트에서 `go test ./...`를 실행한 다음 Huma와 TSMA CLI를 각각 생성해 상속과 호출 계약을 검증한다.
