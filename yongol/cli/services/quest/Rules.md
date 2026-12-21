@@ -1,11 +1,11 @@
-## tango:Subject
-- this document is `Rules` of `quest`
+## tango:주제
+- 이 문서는 `quest` 의 `Rules` 이다
 
-## tango:See
-- see `ratchet` from `reins/pkg/cli`
-- see `domain` from `consumer/pkg/domain`
+## tango:참조
+- `ratchet` 는 `reins/pkg/cli` 에서 참조한다
+- `domain` 는 `consumer/pkg/domain` 에서 참조한다
 
-## tango:Provides
-- provides `Rules`
-  1. do `domain`.`Bind` into {def: ctx["def"]}
-  2. do `ratchet`.`Catalog` with {def: ctx["def"]}
+## tango:업무
+- `Rules` 를 한다면
+  1. `domain`.`Bind` 해서 {def: 맥락["def"]} 에 쓴다
+  2. {def: 맥락["def"]} 로 `ratchet`.`Catalog` 한다

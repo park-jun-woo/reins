@@ -1,13 +1,13 @@
-## tango:Subject
-- this document is `Next` of `quest`
+## tango:주제
+- 이 문서는 `quest` 의 `Next` 이다
 
-## tango:See
-- see `ratchet` from `reins/pkg/cli`
-- see `domain` from `consumer/pkg/domain`
+## tango:참조
+- `ratchet` 는 `reins/pkg/cli` 에서 참조한다
+- `domain` 는 `consumer/pkg/domain` 에서 참조한다
 
-## tango:Provides
-- provides `Next`
-  1. do `ratchet`.`Load` with {session: ctx["query"]["session"], out: ctx["query"]["out"]} into {store: ctx["store"]}
-  2. do `domain`.`Bind` into {def: ctx["def"], opts: ctx["opts"]}
-  3. do `ratchet`.`OpenQuest` with {store: ctx["store"], def: ctx["def"], opts: ctx["opts"]} into {quest: ctx["quest"]}
-  4. do `ratchet`.`NextPrompt` with {quest: ctx["quest"]}
+## tango:업무
+- `Next` 를 한다면
+  1. {session: 맥락["query"]["session"], out: 맥락["query"]["out"]} 로 `ratchet`.`Load` 해서 {store: 맥락["store"]} 에 쓴다
+  2. `domain`.`Bind` 해서 {def: 맥락["def"], opts: 맥락["opts"]} 에 쓴다
+  3. {store: 맥락["store"], def: 맥락["def"], opts: 맥락["opts"]} 로 `ratchet`.`OpenQuest` 해서 {quest: 맥락["quest"]} 에 쓴다
+  4. {quest: 맥락["quest"]} 로 `ratchet`.`NextPrompt` 한다

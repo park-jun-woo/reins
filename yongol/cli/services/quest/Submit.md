@@ -1,19 +1,19 @@
-## tango:Subject
-- this document is `Submit` of `quest`
+## tango:주제
+- 이 문서는 `quest` 의 `Submit` 이다
 
-## tango:See
-- see `ratchet` from `reins/pkg/cli`
-- see `domain` from `consumer/pkg/domain`
+## tango:참조
+- `ratchet` 는 `reins/pkg/cli` 에서 참조한다
+- `domain` 는 `consumer/pkg/domain` 에서 참조한다
 
-## tango:Provides
-- provides `Submit`
-  1. do `ratchet`.`Load` with {session: ctx["query"]["session"], out: ctx["query"]["out"]} into {store: ctx["store"]}
-  2. do `domain`.`Bind` into {def: ctx["def"], opts: ctx["opts"]}
-  3. do `ratchet`.`OpenQuest` with {store: ctx["store"], def: ctx["def"], opts: ctx["opts"]} into {quest: ctx["quest"]}
-  4. do `ratchet`.`FindSubmission` with {quest: ctx["quest"], key: ctx["query"]["key"], in: ctx["query"]["in"]} into {turn: ctx["turn"], raw: ctx["raw"]}
-  5. do `ratchet`.`Prepare` with {turn: ctx["turn"], raw: ctx["raw"]} into {gates: ctx["gates"]}
-  6. for each `gate` in ctx["gates"]
-    1. do `ratchet`.`Approve` with {turn: ctx["turn"]} when `제출 통과`
-    2. do `domain`.`Verdict` with {gate: ctx["gate"], result: judgments["제출 통과"]} into {verdict: ctx["verdict"]}
-    3. do `ratchet`.`Resolve` with {turn: ctx["turn"], verdict: ctx["verdict"]}
-  7. do `ratchet`.`Record` with {turn: ctx["turn"]}
+## tango:업무
+- `Submit` 를 한다면
+  1. {session: 맥락["query"]["session"], out: 맥락["query"]["out"]} 로 `ratchet`.`Load` 해서 {store: 맥락["store"]} 에 쓴다
+  2. `domain`.`Bind` 해서 {def: 맥락["def"], opts: 맥락["opts"]} 에 쓴다
+  3. {store: 맥락["store"], def: 맥락["def"], opts: 맥락["opts"]} 로 `ratchet`.`OpenQuest` 해서 {quest: 맥락["quest"]} 에 쓴다
+  4. {quest: 맥락["quest"], key: 맥락["query"]["key"], in: 맥락["query"]["in"]} 로 `ratchet`.`FindSubmission` 해서 {turn: 맥락["turn"], raw: 맥락["raw"]} 에 쓴다
+  5. {turn: 맥락["turn"], raw: 맥락["raw"]} 로 `ratchet`.`Prepare` 해서 {gates: 맥락["gates"]} 에 쓴다
+  6. 맥락["gates"] 의 각 `gate` 에 대하여
+    1. `제출 통과` 면 {turn: 맥락["turn"]} 로 `ratchet`.`Approve` 한다
+    2. {gate: 맥락["gate"], result: 판정["제출 통과"]} 로 `domain`.`Verdict` 해서 {verdict: 맥락["verdict"]} 에 쓴다
+    3. {turn: 맥락["turn"], verdict: 맥락["verdict"]} 로 `ratchet`.`Resolve` 한다
+  7. {turn: 맥락["turn"]} 로 `ratchet`.`Record` 한다
