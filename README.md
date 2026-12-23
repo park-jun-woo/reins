@@ -1,19 +1,23 @@
-# Tomun(토문, 土文)
+<p align="center">
+  <img src="docs/reins.webp" alt="reins — 확률적으로 생성한 결과를 기계가 검증하고 PASS로 확정해 진척을 쌓아 간다" width="100%">
+</p>
 
-[![Version](https://img.shields.io/badge/version-v0.4.1-blue.svg)](https://github.com/park-jun-woo/tomun/releases)
+# reins
+
+[![Version](https://img.shields.io/badge/version-v0.4.0-blue.svg)](https://github.com/park-jun-woo/reins/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![skills.sh](https://skills.sh/b/park-jun-woo/tomun)](https://skills.sh/park-jun-woo/tomun)
+[![skills.sh](https://skills.sh/b/park-jun-woo/reins)](https://skills.sh/park-jun-woo/reins)
 
 **Go로 작성한 퀘스트 CLI 개발 프레임워크**다. 완료 판정 권한을 기계에 맡긴다.
 *“생성은 확률적이고 검증은 결정적이다.”* [how-make-quest](https://www.parkjunwoo.com/tech/how-make-quest.md) 방법론을 재사용할 수 있게 구현했다.
 
-여러 단계에 걸친 업무에서 AI가 스스로 완료를 판정하면 일찍 끝내기 쉽다. Tomun은 결정적으로 작동하는 **게이트**에 완료 판정을 맡긴다. 생성 결과가 불안정해도 완료 판정을 신뢰할 수 있으며 에이전트를 교체해도 진행 상황은 쌓인다.
+여러 단계에 걸친 업무에서 AI가 스스로 완료를 판정하면 일찍 끝내기 쉽다. reins는 결정적으로 작동하는 **게이트**에 완료 판정을 맡긴다. 생성 결과가 불안정해도 완료 판정을 신뢰할 수 있으며 에이전트를 교체해도 진행 상황은 쌓인다.
 
 > 아래는 개요다. 상세 API와 패턴은 **[에이전트용 설명서](MANUAL.md)**를 참고한다.
 
 ## 용골 CLI
 
-같은 상위 폴더에 Tomun 저장소와 이를 사용하는 프로젝트를 둔다. 프로젝트의 `yongol/manifest.yaml`에 `extends: ../../tomun/yongol`을 지정해 [퀘스트 앱](yongol/cli)을 상속한다. OpenCLI와 한국어 TANGDOWN을 선택하고 프런트엔드는 비활성화한다.
+같은 상위 폴더에 reins와 이를 사용하는 프로젝트를 둔다. 프로젝트의 `yongol/manifest.yaml`에 `extends: ../../reins/yongol`을 지정해 [퀘스트 앱](yongol/cli)을 상속한다. OpenCLI와 한국어 TANGDOWN을 선택하고 프런트엔드는 비활성화한다.
 
 - `yongol/cli/services/quest/`에서 추상 사안 `제출 통과`를 구현한다. [Submit](yongol/cli/services/quest/Submit.md)과 [Loop](yongol/cli/services/quest/Loop.md)가 모두 `맥락["gate"]`를 근거로 이 사안을 평가한다.
 - `yongol/cli/custom/pkg/domain`의 `Funcs`에 `Bind`와 `Verdict`를 등록한다. `Bind`는 `def`(gate.Definition)와 `opts`(*cli.LoopOptions)를 반환한다. `Verdict`는 `gate`와 판정 결과 `result`를 받아 `verdict`(quest.Verdict)를 만든다. PASS는 사안의 판정과 일치해야 한다.

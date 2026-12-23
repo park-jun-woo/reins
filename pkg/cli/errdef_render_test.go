@@ -6,7 +6,7 @@ package cli
 import (
 	"errors"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func (d errDef) Render(_ *quest.Session, it *quest.Item) (string, error) {

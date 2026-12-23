@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // jsonlSink is a quest.Sink that appends one JSON line per item to a file (JSONL).
 // It is the default export sink; export is incremental and idempotent because

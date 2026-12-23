@@ -3,7 +3,7 @@
 
 package gate
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // verdictFromLevels reduces the aggregated level flags to a Verdict: any Fail → FAIL
 // (with Facts), else any Review → REVIEW (with Facts), else PASS. Never a weight — a

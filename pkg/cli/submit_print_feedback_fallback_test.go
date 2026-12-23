@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // TestPrintSubmitFeedbackFallback: empty Feedback falls back to the Fact loop (no

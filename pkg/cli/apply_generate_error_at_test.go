@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // TestApplyGenerateErrorAt pins the four branches of recording a generation error:

@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // TestRenderVerdictText matches renderVerdict byte-for-byte (human feedback == model

@@ -9,7 +9,7 @@ import "encoding/json"
 // extracted event6) as raw JSON so it round-trips losslessly through disk
 // persistence. State is the ratchet position; the rest is the audit trail.
 // Consumers write/read it via SetPayload/DecodePayload rather than the field
-// directly, keeping tomun agnostic of the domain type.
+// directly, keeping reins agnostic of the domain type.
 type Item struct {
 	Key         string          `json:"key"`
 	State       State           `json:"state"`

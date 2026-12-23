@@ -5,7 +5,7 @@ package temporal
 
 // Calendar identifies the calendar an absolute spec's components are stated in. Only
 // Gregorian is converted in v1; the others return Determined=false until v2 adds
-// conversion tables. tomun does not import calendar-conversion libraries in v1.
+// conversion tables. reins does not import calendar-conversion libraries in v1.
 type Calendar string
 
 const (

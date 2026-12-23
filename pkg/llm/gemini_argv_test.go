@@ -10,7 +10,7 @@ import (
 
 // TestGeminiArgv asserts the three argv shapes geminiArgv builds from the session
 // state, comparing the full slice. The first Continue call pins --session-id with the
-// tomun-issued UUID; later calls switch to --resume latest.
+// reins-issued UUID; later calls switch to --resume latest.
 func TestGeminiArgv(t *testing.T) {
 	opt := []string{"-p", "", "-o", "json", "--approval-mode", "plan"}
 	cases := []struct {

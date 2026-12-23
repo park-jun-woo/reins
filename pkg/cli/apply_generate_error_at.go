@@ -6,7 +6,7 @@ package cli
 import (
 	"time"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // applyGenerateErrorAt records a generation-error verdict on an item and persists it:

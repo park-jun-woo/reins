@@ -6,7 +6,7 @@ package gate
 import (
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func TestEvaluate_FailFires_FailWinsOverReview(t *testing.T) {

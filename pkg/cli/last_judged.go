@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // lastJudged returns the last judged Attempt (Kind=="") in the item's Log, scanning
 // from the back and skipping trailing generation errors (Kind==KindGenerateError). It

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // noteEscalation prints the "↑ escalating" notice once on the escalation transition

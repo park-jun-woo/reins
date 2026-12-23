@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func saveSeed(s *quest.Session, items []*quest.Item, path string, out io.Writer) error {

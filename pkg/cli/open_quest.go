@@ -4,7 +4,7 @@
 package cli
 
 import (
-	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/reins/pkg/gate"
 	"github.com/tangine/tangine/go/pkg/tangine"
 )
 

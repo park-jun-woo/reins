@@ -6,7 +6,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // TestEscalatedTransition pins the once-only "↑ escalating" trigger: true only on the

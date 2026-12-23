@@ -1,4 +1,4 @@
-# Tomun consumer manual
+# Reins consumer manual
 
 ## Core model
 
@@ -14,7 +14,7 @@
 ## Yongol CLI
 
 A consuming project can inherit the [quest application](yongol/cli) by setting
-`extends: ../../tomun/yongol` in its `yongol/manifest.yaml` for sibling checkouts.
+`extends: ../../reins/yongol` in its `yongol/manifest.yaml` for sibling checkouts.
 Use an OpenCLI controller, English TANGDOWN and a disabled frontend.
 The template supplies `scan`, `next`, `submit`, `status`, `export`, `rules` and `loop`.
 The consumer's binary name determines the default `<binary>-results.jsonl`.
@@ -118,7 +118,7 @@ type LoopOptions struct {
   gemini `max_output_tokens`/`temperature`, subprocess none) — no silent caps. **Subprocess** —
   `claude:<model>`/`grok:<model>`/`codex:<model>`/`geminicli:<model>` shell
   out to a CLI via `os/exec`; auth is delegated entirely to that CLI's own login (subscription/OAuth/
-  keychain/env key) so Tomun reads **no API key** for them. All subprocess backends share `runSubprocess`
+  keychain/env key) so reins reads **no API key** for them. All subprocess backends share `runSubprocess`
   and the fixed no-tools preamble (`withNoToolsPreamble`); each exposes a `var exec<Name>` package seam for
   subprocess-free tests, a pointer-receiver adapter that carries an opt-in session id, and a `:<model>` or
   `:default` token (`default` ⇒ the CLI's configured model, since `FromFlag` rejects an empty model).
@@ -147,15 +147,13 @@ type LoopOptions struct {
   (result) / `.error` / `.stats.tools.calls` (a `calls == 0` smoke confirms no tool was used). Token
   `geminicli:gemini-2.5-pro`/`geminicli:gemini-2.5-flash`/`geminicli:default`; `REINS_GEMINI_BIN` overrides the binary.
 - **Session (subprocess backends, default fully stateless)**: each `Complete` is independent (claude
-  `--no-session-persistence` / codex `--ephemeral` / grok no-resume), matching the HTTP backends and Tomun's
+  `--no-session-persistence` / codex `--ephemeral` / grok no-resume), matching the HTTP backends and reins'
   own deterministic FAIL-feedback convergence. Opt into carrying the CLI's own conversation across a run with
   `REINS_<NAME>_SESSION=continue` — the first reply's session id is carried into later calls as `--resume`
   (claude/grok), the `exec resume <id>` subcommand (codex; the read-only flag stays at exec level, before
-  the subcommand), or a Tomun-issued UUID via `--session-id` then `--resume latest` (geminicli). Any other
+  the subcommand), or a reins-issued UUID via `--session-id` then `--resume latest` (geminicli). Any other
   value falls back to stateless (no forged session). Note: session mode
   double-exposes the prior attempt (model history *and* re-fed FAIL text), so stateless is recommended.
-- **Environment names**: the `REINS_*` variables keep their original names after the rename to Tomun, so
-  existing setups continue to work.
 
 ## Verification primitives
 

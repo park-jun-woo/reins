@@ -3,6 +3,6 @@
 
 package cli
 
-import "github.com/park-jun-woo/tomun/pkg/gate"
+import "github.com/park-jun-woo/reins/pkg/gate"
 
 func (d errDef) Rules() []gate.Rule { return nil }

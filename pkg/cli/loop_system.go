@@ -5,7 +5,7 @@ package cli
 
 // loopSystem reads LoopOptions.System nil-safely. When opts is nil (the next path of a
 // consumer that never opts into loop), it returns "" so composeSystem falls back to the
-// generic tomun system prompt.
+// generic reins system prompt.
 func loopSystem(opts *LoopOptions) string {
 	if opts == nil {
 		return ""

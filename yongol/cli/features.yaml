@@ -4,30 +4,30 @@ features:
     desc: Seed work, evaluate submissions and lock terminal outcomes.
     ops:
       - op: Scan
-        path: tomun scan
+        path: reins scan
         desc: Seed new quest items without duplicating existing keys
         public: true
       - op: Next
-        path: tomun next
+        path: reins next
         desc: Print the next pending prompt
         public: true
       - op: Submit
-        path: tomun submit
+        path: reins submit
         desc: Evaluate one submission and record the verdict
         public: true
       - op: Status
-        path: tomun status
+        path: reins status
         desc: Show the session progress
         public: true
       - op: Export
-        path: tomun export
+        path: reins export
         desc: Export terminal items to JSONL
         public: true
       - op: Rules
-        path: tomun rules
+        path: reins rules
         desc: List the domain gate rules
         public: true
       - op: Loop
-        path: tomun loop
+        path: reins loop
         desc: Generate and judge submissions until no work remains
         public: true

@@ -1,13 +1,13 @@
 ---
-name: tomun-quest
-description: Build a Yongol quest CLI with shared Tomun workflows and a consumer-defined TANGDOWN submission case.
+name: reins-quest
+description: Build a Yongol quest CLI with shared reins workflows and a consumer-defined TANGDOWN submission case.
 license: MIT
 metadata:
   author: park-jun-woo
-  version: "0.4.1"
+  version: "0.4.0"
 ---
 
-# tomun-quest — Build a Quest CLI Whose "Done" Is Judged by a Machine
+# reins-quest — Build a Quest CLI Whose "Done" Is Judged by a Machine
 
 ## Generate a consumer CLI
 

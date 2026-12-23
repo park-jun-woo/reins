@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func (w *workflow) advance(it *quest.Item, yield func(any) error) error {

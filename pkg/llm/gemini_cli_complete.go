@@ -13,7 +13,7 @@ import (
 // `-o json` envelope. gemini has no system channel, so the no-tools preamble and the
 // consumer system prompt are prepended to the user prompt and sent on stdin (the
 // empty -p value triggers headless mode and stdin is appended to it). In Continue mode
-// tomun issues a UUID on the first call (--session-id) and resumes its own latest
+// reins issues a UUID on the first call (--session-id) and resumes its own latest
 // session thereafter (--resume latest).
 func (c *GeminiCLI) Complete(system, user string) (string, error) {
 	bin := c.Bin

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 // TestBreakerCount pins the circuit-breaker counter: below the limit it returns nil,

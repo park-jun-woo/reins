@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // exportAndSave runs quest.Export and then always saves the session, so the
 // Emitted ratchet of any successfully emitted item is persisted even when a later

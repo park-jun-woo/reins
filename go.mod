@@ -1,4 +1,4 @@
-module github.com/park-jun-woo/tomun
+module github.com/park-jun-woo/reins
 
 go 1.27.5
 

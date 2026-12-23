@@ -6,7 +6,7 @@ package cli
 import (
 	"time"
 
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func applyVerdict(s *quest.Session, it *quest.Item, v quest.Verdict, outPath, sessionPath string) error {

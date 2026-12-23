@@ -6,7 +6,7 @@ package cli
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/tomun/pkg/llm"
+	"github.com/park-jun-woo/reins/pkg/llm"
 	"github.com/tangine/tangine/go/pkg/tangine"
 )
 

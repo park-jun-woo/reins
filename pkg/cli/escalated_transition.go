@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // escalatedTransition reports whether the Log-derived escalation flipped false→true at
 // the last Attempt: escalation is absent in the Log minus its last entry (the prior

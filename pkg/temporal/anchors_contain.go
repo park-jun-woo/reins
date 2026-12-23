@@ -3,7 +3,7 @@
 
 package temporal
 
-import "github.com/park-jun-woo/tomun/pkg/textmatch"
+import "github.com/park-jun-woo/reins/pkg/textmatch"
 
 // anchorsContain reports whether token appears in any of the anchors.
 func anchorsContain(anchors []string, token string) bool {

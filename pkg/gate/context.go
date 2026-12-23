@@ -3,7 +3,7 @@
 
 package gate
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // Context carries the per-submission facts a rule inspects. Source is the cached
 // ground truth (re-confirmed by cheese-defense rules); Submission is the decoded

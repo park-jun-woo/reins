@@ -4,7 +4,7 @@
 package cli
 
 import (
-	"github.com/park-jun-woo/tomun/pkg/quest"
+	"github.com/park-jun-woo/reins/pkg/quest"
 )
 
 func applyVerdictAt(s *quest.Session, it *quest.Item, v quest.Verdict, now string, maxTries int, outPath, sessionPath string) error {

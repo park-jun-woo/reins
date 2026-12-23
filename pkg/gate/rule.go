@@ -3,7 +3,7 @@
 
 package gate
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // Rule is a violation detector. Check returns fired=true with a Fact when it finds a
 // problem; no fire means no problem. The aggregate of fired rules' levels decides

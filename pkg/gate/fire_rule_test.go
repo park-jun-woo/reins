@@ -3,7 +3,7 @@
 
 package gate
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 func fireRule(id string, lvl Level, fire bool) Rule {
 	return Rule{

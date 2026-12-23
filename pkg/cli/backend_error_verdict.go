@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/tomun/pkg/quest"
+import "github.com/park-jun-woo/reins/pkg/quest"
 
 // backendErrorRule is the reserved synthetic rule ID marking a generation-stage
 // failure (an L0 backend.Complete error), distinct from any consumer rule a gate
