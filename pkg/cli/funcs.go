@@ -1,5 +1,5 @@
 //ff:type feature=cli type=registry
-//ff:what Reins quest actions callable from Yongol/TANGDOWN services.
+//ff:what Tomun quest actions callable from Yongol/TANGDOWN services.
 
 package cli
 

@@ -4,7 +4,7 @@
 package cli
 
 import (
-	"github.com/park-jun-woo/reins/pkg/llm"
+	"github.com/park-jun-woo/tomun/pkg/llm"
 )
 
 // LoopOptions configures the in-process generate→gate→retry loop. The LLM is

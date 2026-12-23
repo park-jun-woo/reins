@@ -6,7 +6,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestComposeFromLog pins the assembly golden (README §2 determinism: same Log → same

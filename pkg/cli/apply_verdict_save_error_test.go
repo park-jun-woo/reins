@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestApplyVerdictSaveError: when the session path is unwritable (nested under a

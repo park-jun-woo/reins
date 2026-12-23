@@ -17,7 +17,7 @@ const isoLayout = "2006-01-02"
 //     IsInterval=true.
 //   - Any non-Gregorian calendar, or an unparseable component, returns
 //     Result{Determined:false} — v2 (deferred) would add calendar conversion here;
-//     reins does not import calendar-conversion libraries in v1.
+//     tomun does not import calendar-conversion libraries in v1.
 func Resolve(spec Spec, ref time.Time) Result {
 	if spec.Kind == Relative {
 		v := ref.AddDate(0, 0, spec.OffsetDays).Format(isoLayout)

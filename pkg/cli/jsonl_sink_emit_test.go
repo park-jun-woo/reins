@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestEmitAppendsJSONL: Emit appends one JSON line per item (newline-terminated).

@@ -3,7 +3,7 @@
 
 package gate
 
-import "github.com/park-jun-woo/reins/pkg/quest"
+import "github.com/park-jun-woo/tomun/pkg/quest"
 
 // Evaluate runs every rule's Check over one submission and aggregates the fired
 // rules by Level (never by weight): any fired Fail rule makes the verdict FAIL,

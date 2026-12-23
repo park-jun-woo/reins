@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 func printProgress(s *quest.Session, out io.Writer) error {

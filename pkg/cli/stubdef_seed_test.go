@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/reins/pkg/quest"
+import "github.com/park-jun-woo/tomun/pkg/quest"
 
 func (stubDef) Seed(args []string) ([]*quest.Item, error) {
 	items := make([]*quest.Item, len(args))

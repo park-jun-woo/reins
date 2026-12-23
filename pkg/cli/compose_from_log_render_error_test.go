@@ -6,7 +6,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestComposeFromLogRenderError: when def.Render fails, composeFromLog propagates the

@@ -6,7 +6,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestLastJudged pins composeFromLog's assembly anchor: lastJudged scans from the back,

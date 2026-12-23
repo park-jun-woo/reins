@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/reins/pkg/quest"
+import "github.com/park-jun-woo/tomun/pkg/quest"
 
 // escalatedFromLog derives the escalation latch from the Log alone (decision 3): true
 // when any prior Attempt carries a RootCause in escalateOn. Same "only the Log" law as

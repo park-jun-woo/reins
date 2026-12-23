@@ -2,7 +2,7 @@
 - 이 문서는 `quest` 의 `Submit` 이다
 
 ## tangdown:참조
-- `ratchet` 는 `reins/pkg/cli` 에서 참조한다
+- `ratchet` 는 `tomun/pkg/cli` 에서 참조한다
 - `domain` 는 `consumer/pkg/domain` 에서 참조한다
 
 - `비교` 는 `tangstd/expression` 에서 참조한다

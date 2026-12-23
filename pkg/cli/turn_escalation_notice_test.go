@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/llm"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/llm"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestNoteEscalation pins every branch of rt.noteEscalation's once-only notice (Phase003

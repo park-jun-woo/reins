@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/park-jun-woo/reins/pkg/gate"
+	"github.com/park-jun-woo/tomun/pkg/gate"
 )
 
 func printCatalog(def gate.Definition, out io.Writer) error {

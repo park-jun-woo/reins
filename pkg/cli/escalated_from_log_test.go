@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestEscalatedFromLog pins the Log-derived, restart-tolerant escalation latch

@@ -2,7 +2,7 @@
 - 이 문서는 `quest` 의 `Loop` 이다
 
 ## tangdown:참조
-- `ratchet` 는 `reins/pkg/cli` 에서 참조한다
+- `ratchet` 는 `tomun/pkg/cli` 에서 참조한다
 - `domain` 는 `consumer/pkg/domain` 에서 참조한다
 - `expression` 는 `tangstd/expression` 에서 참조한다
 

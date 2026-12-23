@@ -6,7 +6,7 @@ package cli
 import (
 	"errors"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 func (d errDef) Seed(args []string) ([]*quest.Item, error) {

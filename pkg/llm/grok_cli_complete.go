@@ -27,7 +27,7 @@ func (g *GrokCLI) Complete(system, user string) (string, error) {
 		maxTurns = 1
 	}
 
-	pf, err := os.CreateTemp("", "reins-grok-prompt-*.txt")
+	pf, err := os.CreateTemp("", "tomun-grok-prompt-*.txt")
 	if err != nil {
 		return "", fmt.Errorf("grok prompt file: %w", err)
 	}

@@ -6,8 +6,8 @@ package cli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/llm"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/llm"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestTurnGenerator pins every branch of rt.generator's Log-derived backend selection

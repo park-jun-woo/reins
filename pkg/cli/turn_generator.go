@@ -4,8 +4,8 @@
 package cli
 
 import (
-	"github.com/park-jun-woo/reins/pkg/llm"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/llm"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // generator picks this turn's L0 backend by deriving from the Log (decision 3): the

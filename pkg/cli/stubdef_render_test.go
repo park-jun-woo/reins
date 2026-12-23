@@ -3,7 +3,7 @@
 
 package cli
 
-import "github.com/park-jun-woo/reins/pkg/quest"
+import "github.com/park-jun-woo/tomun/pkg/quest"
 
 func (stubDef) Render(_ *quest.Session, it *quest.Item) (string, error) {
 	return "render:" + it.Key, nil

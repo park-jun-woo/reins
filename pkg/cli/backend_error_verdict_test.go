@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestBackendErrorVerdict: the verdict wrapping an L0 generation error is a retryable

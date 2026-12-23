@@ -6,7 +6,7 @@ package cli
 import (
 	"strings"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // renderVerdictText returns the same text renderVerdict would print, so the loop's

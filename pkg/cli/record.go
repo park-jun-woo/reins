@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 	"github.com/tangine/tangine/go/pkg/tangine"
 )
 

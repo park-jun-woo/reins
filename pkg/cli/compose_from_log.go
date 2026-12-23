@@ -4,8 +4,8 @@
 package cli
 
 import (
-	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // composeFromLog assembles turn N's (system, prompt) from persistent state alone

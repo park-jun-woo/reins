@@ -6,8 +6,8 @@ package cli
 import (
 	"strings"
 
-	"github.com/park-jun-woo/reins/pkg/gate"
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/gate"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 func (stubDef) Prepare(_ *quest.Session, it *quest.Item, raw []byte, _ bool) (gate.Context, *quest.Verdict, error) {

@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // TestRenderVerdictPassNoFacts: a PASS with no facts prints only the verdict line.

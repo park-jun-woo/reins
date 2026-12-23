@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // renderVerdict writes one submission's outcome: the verdict line, then either the

@@ -7,7 +7,7 @@ import "strings"
 
 // Contains reports whether token appears as a substring of source after both are
 // Normalize'd. An empty/whitespace-only token returns false — never the trivially
-// true strings.Contains(src, "") (the empty-anchor cheese vector; reins Phase005,
+// true strings.Contains(src, "") (the empty-anchor cheese vector; tomun Phase005,
 // distilled from ccnews Phase009 L0).
 func Contains(source, token string) bool {
 	nt := Normalize(token)

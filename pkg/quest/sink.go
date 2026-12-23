@@ -4,7 +4,7 @@
 package quest
 
 // Sink receives terminal item records during export. Implementations choose the
-// format (JSONL, CSV, …); reins ships a JSONL file sink in package cli.
+// format (JSONL, CSV, …); tomun ships a JSONL file sink in package cli.
 type Sink interface {
 	Emit(it *Item) error
 }

@@ -6,7 +6,7 @@ package cli
 import (
 	"os"
 
-	"github.com/park-jun-woo/reins/pkg/quest"
+	"github.com/park-jun-woo/tomun/pkg/quest"
 )
 
 // loadSession returns the session at path, creating a fresh one if absent (a missing

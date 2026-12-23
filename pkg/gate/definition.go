@@ -3,16 +3,16 @@
 
 package gate
 
-import "github.com/park-jun-woo/reins/pkg/quest"
+import "github.com/park-jun-woo/tomun/pkg/quest"
 
-// Definition is the per-quest domain contract. Implement these four and reins
+// Definition is the per-quest domain contract. Implement these four and tomun
 // supplies the ratchet, command skeleton, aggregation, and export.
 type Definition interface {
 	// Seed creates the initial TODO items from CLI args (files, dirs, a stream).
 	Seed(args []string) ([]*quest.Item, error)
 	// Render returns the authoring prompt + verification context — the writing prompt
 	// and verification context ONLY. The standard failure tail (the previous FAIL's
-	// feedback) is owned by reins's turn assembly (composeFromLog), not by Render: a
+	// feedback) is owned by tomun's turn assembly (composeFromLog), not by Render: a
 	// Definition that reconstructs its own tail double-exposes it on the next/loop
 	// prompt (see Phase005 Breaking Change). It receives the loaded session so it can
 	// read run-scoped state from s.Meta (e.g. a WARC cache dir) when building the
