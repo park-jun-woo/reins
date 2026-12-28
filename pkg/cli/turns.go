@@ -4,6 +4,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/park-jun-woo/reins/pkg/llm"
@@ -12,7 +13,17 @@ import (
 
 const defaultLoopModel = "ollama:gemma4:e4b"
 
+// Turns supports consumers generated before the shared recovery case.
 func Turns(ctx tangine.Context, b tangine.Backing) error {
+	return openTurns(ctx, b, true)
+}
+
+// Candidates exposes every pending item to the Tangdown recovery case.
+func Candidates(ctx tangine.Context, b tangine.Backing) error {
+	return openTurns(ctx, b, false)
+}
+
+func openTurns(ctx tangine.Context, b tangine.Backing, legacy bool) error {
 	w, err := tangine.Arg[*workflow](ctx, b, "quest")
 	if err != nil {
 		return err
@@ -45,5 +56,16 @@ func Turns(ctx tangine.Context, b tangine.Backing) error {
 			return err
 		}
 	}
-	return b.Set(ctx, "turns", w.turns(limit))
+	stream := w.turns(limit)
+	return b.Set(ctx, "turns", func(ctx context.Context, yield func(any) error) error {
+		return stream(ctx, func(v any) error {
+			a := v.(*attempt)
+			if !legacy {
+				a.backend = w.backend
+			} else if a.Tries >= a.TryLimit {
+				return a.recoverExhausted()
+			}
+			return yield(a)
+		})
+	})
 }

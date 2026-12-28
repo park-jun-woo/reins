@@ -22,7 +22,12 @@ func Complete(ctx tangine.Context, b tangine.Backing) error {
 		return err
 	}
 
-	text, genErr := a.run.generator(a.item).Complete(system, prompt)
+	backend := a.backend
+	// Older generated consumer workflows call Complete without Candidates.
+	if backend == nil {
+		backend = a.run.generator(a.item)
+	}
+	text, genErr := backend.Complete(system, prompt)
 	a.generationErr = genErr
 	if err = b.Set(ctx, "failed", genErr != nil); err != nil {
 		return err

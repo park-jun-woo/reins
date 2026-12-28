@@ -17,7 +17,9 @@ func Compose(ctx tangine.Context, b tangine.Backing) error {
 	}
 
 	w := a.run
-	w.noteEscalation(a.item, os.Stdout)
+	if a.backend == nil {
+		w.noteEscalation(a.item, os.Stdout)
+	}
 	system, prompt, err := composeFromLog(w.def, w.opts, w.s, a.item)
 	if err != nil {
 		return err

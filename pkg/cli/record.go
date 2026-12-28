@@ -5,7 +5,6 @@ package cli
 
 import (
 	"fmt"
-	"math"
 	"os"
 	"time"
 
@@ -27,13 +26,8 @@ func Record(ctx tangine.Context, b tangine.Backing) error {
 	if final == nil {
 		err = applyVerdict(w.s, a.item, *a.verdict, w.outPath, w.sessionPath)
 	} else {
-		// ApplyN is a shared persistence primitive. Only a failed attempt
-		// consumes a try. The MD case determines whether it is the last one.
-		limit := math.MaxInt
-		if *final {
-			limit = a.item.Tries + 1
-		}
-		err = applyVerdictAt(w.s, a.item, *a.verdict, time.Now().UTC().Format(time.RFC3339), limit, w.outPath, w.sessionPath)
+		quest.ApplyDecision(a.item, *a.verdict, time.Now().UTC().Format(time.RFC3339), *final)
+		err = persistVerdict(w.s, w.outPath, w.sessionPath)
 	}
 	if err != nil {
 		return err

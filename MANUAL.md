@@ -15,13 +15,13 @@
 
 A consuming project can inherit the [quest application](yongol/cli) by setting
 `extends: ../../reins/yongol` in its `yongol/manifest.yaml` for sibling checkouts.
-Use an OpenCLI controller, English TANGDOWN and a disabled frontend.
+Use an OpenCLI controller, Korean Tangdown and a disabled frontend.
 The template supplies `scan`, `next`, `submit`, `status`, `export`, `rules` and `loop`.
 The consumer's binary name determines the default `<binary>-results.jsonl`.
 
 - Implement the abstract case `제출 통과` in `yongol/cli/services/quest/`. Both
   [Submit](yongol/cli/services/quest/Submit.md) and [Loop](yongol/cli/services/quest/Loop.md)
-  judge it against `ctx["gate"]`.
+  judge it against `맥락["gate"]`.
 - Register `Bind` and `Verdict` in the consumer's `pkg/domain` registry `Funcs`.
   `Bind` returns `def` (`gate.Definition`) and `opts` (`*cli.LoopOptions`).
   `Verdict` receives `gate` and the existing judgment `result`, then outputs a
@@ -32,7 +32,7 @@ The consumer's binary name determines the default `<binary>-results.jsonl`.
 
 ## Generate a consumer CLI
 
-From the consumer checkout, with Go 1.27.4+, yongl and the sibling repositories available, run the following commands. Replace tsma with the consumer name. Generation replaces the artifacts directory.
+From the consumer checkout, with Go 1.27.5+, yongl and the sibling repositories available, run the following commands. Replace tsma with the consumer name. Generation replaces the artifacts directory.
 
 ```sh
 yongl check yongol
@@ -51,6 +51,12 @@ The shared template has an abstract case. Generate it through the consumer manif
 5. The iterator revisits pending items until terminal or canceled. A failed generation counts toward the outage limit and leaves the item pending. A failed submission consumes a try. The item limit counts completed items.
 
 TSMA uses the shared loop. Huma supplies its own Loop.md to keep a server alive across live measurements. Both use the same submission case for manual and automatic work within each consumer.
+
+## Next and loop compatibility
+
+`next` calls `NextPrompt` and reads the first TODO in session order through `Session.NextTODO`. It never saves the session. A trailing generation error preserves the previous judged failure feedback. An empty queue prints `no TODO items remaining`.
+
+The shared loop selects work through the same `NextTODO`. Its Tangdown cases recover exhausted TODOs before generation and select the stronger backend when configured and a matching root cause appears in the log. Recovery counts toward the item limit and adds no attempt. Existing generated code can still call `Turns`. Regenerate the consumer to use the new cases through `Candidates`.
 
 ## Commands
 

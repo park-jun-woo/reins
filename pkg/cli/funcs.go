@@ -11,6 +11,17 @@ var Funcs = tangine.Registry{
 in:
   turn: any
 `},
+	"RecoverExhausted": {Fn: RecoverExhausted, Usage: `
+in:
+  turn: any
+out:
+  submissions: any
+  failed: bool
+`},
+	"Escalate": {Fn: Escalate, Usage: `
+in:
+  turn: any
+`},
 	"Catalog": {Fn: Catalog, Usage: `
 in:
   def: any
@@ -95,6 +106,14 @@ in:
 in:
   quest: any
   inputs: any
+`},
+	"Candidates": {Fn: Candidates, Usage: `
+in:
+  quest: any
+  model: string
+  limit: int64
+out:
+  turns: any
 `},
 	"Turns": {Fn: Turns, Usage: `
 in:

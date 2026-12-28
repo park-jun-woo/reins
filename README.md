@@ -4,7 +4,7 @@
 
 # reins
 
-[![Version](https://img.shields.io/badge/version-v0.4.0-blue.svg)](https://github.com/park-jun-woo/reins/releases)
+[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/park-jun-woo/reins/releases)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/reins)](https://skills.sh/park-jun-woo/reins)
 
@@ -22,6 +22,12 @@
 - `yongol/cli/services/quest/`에서 추상 사안 `제출 통과`를 구현한다. [Submit](yongol/cli/services/quest/Submit.md)과 [Loop](yongol/cli/services/quest/Loop.md)가 모두 `맥락["gate"]`를 근거로 이 사안을 평가한다.
 - `yongol/cli/custom/pkg/domain`의 `Funcs`에 `Bind`와 `Verdict`를 등록한다. `Bind`는 `def`(gate.Definition)와 `opts`(*cli.LoopOptions)를 반환한다. `Verdict`는 `gate`와 판정 결과 `result`를 받아 `verdict`(quest.Verdict)를 만든다. PASS는 사안의 판정과 일치해야 한다.
 - [호스트](pkg/cli/funcs.go)는 세션을 읽고 대기 중인 시도를 스트림으로 제공한다. 재시도마다 새 시도가 생긴다. `--max-items`는 처리가 끝난 항목을 세며 생성 장애가 발생한 항목은 대기 상태로 남는다.
+
+## Next와 판정
+
+`next`는 [Next.md](yongol/cli/services/quest/Next.md)에서 `NextPrompt`를 호출한다. `Session.NextTODO`가 저장 순서대로 첫 TODO를 선택한다. 직전 제출이 실패했다면 그 뒤에 생성 장애가 있어도 같은 실패 피드백을 붙인다. 조회는 세션을 바꾸지 않는다. TODO가 없으면 `no TODO items remaining`을 출력한다.
+
+공통 자동 루프도 매번 `NextTODO`로 항목을 선택한다. [Loop.md](yongol/cli/services/quest/Loop.md)는 저장된 시도가 이미 소진된 항목을 추가 생성 없이 DONE으로 복구한다. 그 외에는 승격 모델 설정과 실패 원인 기록을 보고 모델 승격 여부를 판정한다. 제출과 자동 루프가 공유하는 `마지막 시도` 판정은 FAIL일 때만 DONE 잠금에 사용한다.
 
 ## CLI 생성
 
@@ -51,4 +57,4 @@ yongl gen yongol artifacts
 
 공통 명령은 `yongol/cli/api`, 업무는 `yongol/cli/services/quest`에 정의한다. `pkg/cli`는 업무 호출을 연결하고 `pkg/quest`는 세션 저장과 상태 전이, 내보내기를 담당한다. `pkg/gate`는 측정 계약을 정의하고 `pkg/llm`은 모델을 호출한다.
 
-저장소 루트에서 `go test ./...`를 실행한 다음 Huma와 TSMA CLI를 각각 생성해 상속과 호출 계약을 검증한다.
+저장소 루트에서 `go test ./...`를 실행한다. 같은 상위 폴더에 TSMA가 있으면 `go test -tags=integration ./pkg/cli -run TestGeneratedQuest -count=1`로 임시 폴더에 CLI를 생성하고 합성 세션에서 Next, 재시도, 장애, 종료와 내보내기를 확인한다. Huma는 자체 Loop를 사용하므로 별도로 생성해 검증한다.

@@ -4,14 +4,14 @@ description: Build a Yongol quest CLI with shared reins workflows and a consumer
 license: MIT
 metadata:
   author: park-jun-woo
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # reins-quest — Build a Quest CLI Whose "Done" Is Judged by a Machine
 
 ## Generate a consumer CLI
 
-From the consumer checkout, with Go 1.27.4+, yongl and the sibling repositories available, run the following commands. Replace tsma with the consumer name. Generation replaces the artifacts directory.
+From the consumer checkout, with Go 1.27.5+, yongl and the sibling repositories available, run the following commands. Replace tsma with the consumer name. Generation replaces the artifacts directory.
 
 ```sh
 yongl check yongol

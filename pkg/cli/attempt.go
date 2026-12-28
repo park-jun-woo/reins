@@ -5,26 +5,35 @@ package cli
 
 import (
 	"fmt"
+
+	"github.com/park-jun-woo/reins/pkg/llm"
 	"github.com/park-jun-woo/reins/pkg/quest"
 	"github.com/tangine/tangine/go/pkg/tangine"
 )
 
 type attempt struct {
 	// TANGDOWN reads the prospective counters before the save operation.
-	TryNumber, TryLimit         int
+	Tries, TryNumber, TryLimit  int
 	FailureNumber, FailureLimit int
 
-	run           *workflow
-	item          *quest.Item
-	approved      bool
-	verdict       *quest.Verdict
-	generationErr error
-	recorded      bool
+	HasFallback, CauseSeen bool
+	backend                llm.Backend
+	run                    *workflow
+	item                   *quest.Item
+	approved               bool
+	verdict                *quest.Verdict
+	generationErr          error
+	recorded               bool
 }
 
 func newAttempt(w *workflow, it *quest.Item) *attempt {
-	return &attempt{run: w, item: it, TryNumber: it.Tries + 1, TryLimit: quest.MaxTries,
+	a := &attempt{run: w, item: it, Tries: it.Tries, TryNumber: it.Tries + 1, TryLimit: quest.MaxTries,
 		FailureNumber: w.outages + 1, FailureLimit: maxGenFailsOf(w.opts)}
+	if w.opts != nil {
+		a.HasFallback = w.opts.Escalate != nil
+		a.CauseSeen = escalatedFromLog(it, escalateRootCauses(w.opts.EscalateOn))
+	}
+	return a
 }
 
 // The shared workflow supplies the decision alongside the attempt. A direct

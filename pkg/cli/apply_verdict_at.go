@@ -9,6 +9,10 @@ import (
 
 func applyVerdictAt(s *quest.Session, it *quest.Item, v quest.Verdict, now string, maxTries int, outPath, sessionPath string) error {
 	quest.ApplyN(it, v, now, maxTries)
+	return persistVerdict(s, outPath, sessionPath)
+}
+
+func persistVerdict(s *quest.Session, outPath, sessionPath string) error {
 	if err := s.Save(sessionPath); err != nil {
 		return err
 	}
