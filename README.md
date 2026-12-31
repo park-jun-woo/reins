@@ -5,7 +5,7 @@
 # reins
 
 [![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/park-jun-woo/reins/releases)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MITNC-1.1 License](https://img.shields.io/badge/license-MITNC--1.1-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/park-jun-woo/reins)](https://skills.sh/park-jun-woo/reins)
 
 **Go로 작성한 퀘스트 CLI 개발 프레임워크**다. 완료 판정 권한을 기계에 맡긴다.
